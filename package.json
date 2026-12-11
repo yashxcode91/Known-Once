@@ -1,0 +1,33 @@
+{
+  "name": "student-wellbeing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "University Student Wellbeing Platform - Common Foundation",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @student-wellbeing/server --filter @student-wellbeing/web dev",
+    "dev:server": "pnpm --filter @student-wellbeing/server dev",
+    "dev:web": "pnpm --filter @student-wellbeing/web dev",
+    "build": "pnpm --filter @student-wellbeing/shared build && pnpm --filter @student-wellbeing/server build && pnpm --filter @student-wellbeing/web build",
+    "test": "pnpm --filter @student-wellbeing/server test",
+    "lint": "pnpm -r lint",
+    "db:generate": "prisma generate --schema=prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:push": "prisma db push --schema=prisma/schema.prisma",
+    "db:studio": "prisma studio --schema=prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.2",
+    "prisma": "^6.1.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  }
+}
