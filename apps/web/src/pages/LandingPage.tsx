@@ -53,7 +53,7 @@ export function LandingPage() {
               Coordinated, human-centered support for every student.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-500">
-              WellbeingHub unites institutional support teams and student self-service on a single,
+              Known Once unites institutional support teams and student self-service on a single,
               calm, security-first platform—ready to extend into joined-up case management or guided
               support discovery.
             </p>
@@ -201,7 +201,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 text-xs text-ink-500 sm:flex-row">
           <div className="flex items-center gap-2">
             <Lock className="h-3.5 w-3.5 text-olive-600" />
-            <span>WellbeingHub · Phase 1 Common Foundation</span>
+            <span>Known Once · Tell it once. Supported throughout.</span>
           </div>
           <span>ServiceNow Student Wellbeing Challenge</span>
         </div>
