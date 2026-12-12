@@ -22,7 +22,7 @@ import { ROLE_LABELS, ROLES, type Role } from '@student-wellbeing/shared';
 import { BrandMark } from '@/components/BrandMark';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { getDashboardPathForRole, useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
 interface DashboardLayoutProps {
@@ -30,6 +30,8 @@ interface DashboardLayoutProps {
   subtitle: string;
   primaryActionLabel?: string;
   secondaryActionLabel?: string;
+  primaryActionTo?: string;
+  secondaryActionTo?: string;
   children: ReactNode;
 }
 
@@ -50,6 +52,8 @@ export function DashboardLayout({
   subtitle,
   primaryActionLabel = 'Phase 1 foundation',
   secondaryActionLabel = 'Profile & session',
+  primaryActionTo,
+  secondaryActionTo,
   children,
 }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
@@ -102,11 +106,12 @@ export function DashboardLayout({
             { label: 'Appointments', to: '#appointments', icon: Calendar, upcoming: true },
           ]
         : [
-            { label: 'Overview', to: user ? getDashboardPathForRole(user.role) : '/dashboard/student', icon: LayoutGrid, active: location.pathname === '/dashboard/student' },
-            { label: 'Support requests', to: '#requests', icon: MessageSquareHeart, upcoming: true },
-            { label: 'Appointments', to: '#appointments', icon: Calendar, upcoming: true },
-            { label: 'Support directory', to: '#directory', icon: BookOpen, upcoming: true },
-            { label: 'Guidance & resources', to: '#resources', icon: Compass, upcoming: true },
+            { label: 'Overview', to: '/dashboard/student', icon: LayoutGrid, active: location.pathname === '/dashboard/student' },
+            { label: 'Support requests', to: '/dashboard/student/requests', icon: MessageSquareHeart, active: location.pathname.startsWith('/dashboard/student/requests') },
+            { label: 'Appointments', to: '/dashboard/student/appointments', icon: Calendar, active: location.pathname.startsWith('/dashboard/student/appointments') },
+            { label: 'Support directory', to: '/dashboard/student/directory', icon: BookOpen, active: location.pathname.startsWith('/dashboard/student/directory') },
+            { label: 'Guidance & resources', to: '/dashboard/student/resources', icon: Compass, active: location.pathname.startsWith('/dashboard/student/resources') },
+            { label: 'My profile', to: '/dashboard/student/profile', icon: UserCheck, active: location.pathname.startsWith('/dashboard/student/profile') },
           ];
 
   return (
@@ -241,8 +246,17 @@ export function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-2.5">
-              <Button size="sm">{primaryActionLabel}</Button>
-              <Button variant="outline" size="sm">
+              <Button
+                size="sm"
+                onClick={primaryActionTo ? () => navigate(primaryActionTo) : undefined}
+              >
+                {primaryActionLabel}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={secondaryActionTo ? () => navigate(secondaryActionTo) : undefined}
+              >
                 {secondaryActionLabel}
               </Button>
             </div>

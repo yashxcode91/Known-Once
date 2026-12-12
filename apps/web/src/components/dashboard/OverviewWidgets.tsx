@@ -182,6 +182,7 @@ export interface AttentionRow {
   title: string;
   subtitle: string;
   actionLabel?: string;
+  onAction?: () => void;
 }
 
 export function AttentionListCard({
@@ -206,7 +207,7 @@ export function AttentionListCard({
               <p className="truncate text-sm font-medium text-ink-900">{row.title}</p>
               <p className="truncate text-xs text-ink-500">{row.subtitle}</p>
             </div>
-            <Button variant="outline" size="sm" className="shrink-0">
+            <Button variant="outline" size="sm" className="shrink-0" onClick={row.onAction}>
               {row.actionLabel ?? 'Review'}
             </Button>
           </div>

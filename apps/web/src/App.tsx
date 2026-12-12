@@ -9,7 +9,12 @@ import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { StaffDashboardPage } from '@/pages/StaffDashboardPage';
+import { StudentAppointmentsPage } from '@/pages/StudentAppointmentsPage';
 import { StudentDashboardPage } from '@/pages/StudentDashboardPage';
+import { StudentDirectoryPage } from '@/pages/StudentDirectoryPage';
+import { StudentProfilePage } from '@/pages/StudentProfilePage';
+import { StudentRequestsPage } from '@/pages/StudentRequestsPage';
+import { StudentResourcesPage } from '@/pages/StudentResourcesPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
 
 const queryClient = new QueryClient({
@@ -45,6 +50,11 @@ export function App() {
 
             <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT, ROLES.ADMIN]} />}>
               <Route path="/dashboard/student" element={<StudentDashboardPage />} />
+              <Route path="/dashboard/student/requests" element={<StudentRequestsPage />} />
+              <Route path="/dashboard/student/appointments" element={<StudentAppointmentsPage />} />
+              <Route path="/dashboard/student/directory" element={<StudentDirectoryPage />} />
+              <Route path="/dashboard/student/resources" element={<StudentResourcesPage />} />
+              <Route path="/dashboard/student/profile" element={<StudentProfilePage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={[ROLES.SUPPORT_STAFF, ROLES.ADMIN]} />}>
