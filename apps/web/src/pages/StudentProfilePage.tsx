@@ -93,6 +93,15 @@ export function StudentProfilePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
+            <ProfileStrength
+              filledFields={[
+                fullName.trim().length >= 2,
+                username.trim().length > 0,
+                studentIdentifier.trim().length > 0,
+                department.trim().length > 0,
+                yearOfStudy !== '',
+              ]}
+            />
             <form onSubmit={onSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -240,5 +249,32 @@ export function StudentProfilePage() {
         </div>
       </div>
     </DashboardLayout>
+  );
+}
+
+function ProfileStrength({ filledFields }: { filledFields: boolean[] }) {
+  const filled = filledFields.filter(Boolean).length;
+  const percent = Math.round((filled / filledFields.length) * 100);
+
+  return (
+    <div className="rounded-lg bg-olive-50 px-4 py-3.5">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-olive-800">Profile strength</span>
+        <span className="font-medium tabular-nums text-olive-700">
+          {filled} of {filledFields.length} details · {percent}%
+        </span>
+      </div>
+      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-olive-100">
+        <div
+          className="h-full rounded-full bg-olive-500 transition-all duration-300"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-olive-700/80">
+        {percent === 100
+          ? 'Your profile is complete — services can tailor support to you.'
+          : 'Add your department and year of study so services can tailor support to you.'}
+      </p>
+    </div>
   );
 }

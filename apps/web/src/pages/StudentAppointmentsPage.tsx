@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import {
+  AppointmentDateBlock,
   FieldLabel,
   FormError,
   FormSuccess,
@@ -269,20 +270,23 @@ export function StudentAppointmentsPage() {
                     upcoming.map((appointment) => (
                       <div
                         key={appointment.id}
-                        className="flex flex-col gap-3 rounded-lg bg-row px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between"
+                        className="flex flex-col gap-3 rounded-lg bg-row px-4 py-3.5 transition-colors hover:bg-olive-50 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-medium text-ink-900">{appointment.serviceName}</p>
-                            <Badge variant="olive">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
+                        <div className="flex min-w-0 items-start gap-3.5">
+                          <AppointmentDateBlock iso={appointment.scheduledAt} />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-sm font-medium text-ink-900">{appointment.serviceName}</p>
+                              <Badge variant="olive">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
+                            </div>
+                            <p className="mt-1 text-xs text-ink-500">
+                              {formatAppointmentDateTime(appointment.scheduledAt)} ·{' '}
+                              {APPOINTMENT_MODE_LABELS[appointment.mode]}
+                            </p>
+                            {appointment.notes && (
+                              <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{appointment.notes}</p>
+                            )}
                           </div>
-                          <p className="mt-1 text-xs text-ink-500">
-                            {formatAppointmentDateTime(appointment.scheduledAt)} ·{' '}
-                            {APPOINTMENT_MODE_LABELS[appointment.mode]}
-                          </p>
-                          {appointment.notes && (
-                            <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{appointment.notes}</p>
-                          )}
                         </div>
                         <Button
                           variant="outline"

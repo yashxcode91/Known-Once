@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { CategoryIcon } from '@/components/student/CategoryIcon';
 import {
   FormError,
   LoadingState,
@@ -123,10 +124,16 @@ export function StudentDirectoryPage() {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredServices.map((service) => (
-              <Card key={service.id} className="flex flex-col">
+              <Card
+                key={service.id}
+                className="flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(34,37,32,0.10)]"
+              >
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-3">
-                    <CardTitle className="text-base">{service.name}</CardTitle>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <CategoryIcon category={service.category} />
+                      <CardTitle className="text-base">{service.name}</CardTitle>
+                    </div>
                     <Badge variant="olive" className="shrink-0">
                       {CATEGORY_LABELS[service.category]}
                     </Badge>

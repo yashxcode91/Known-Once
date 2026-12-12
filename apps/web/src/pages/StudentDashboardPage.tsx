@@ -1,8 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Compass,
+  MessageSquareHeart,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import {
   APPOINTMENT_MODE_LABELS,
   CATEGORY_LABELS,
+  GUIDANCE_RESOURCES,
   REQUEST_STATUS_LABELS,
   SUPPORT_SERVICES,
 } from '@student-wellbeing/shared';
@@ -15,6 +26,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import {
+  AppointmentDateBlock,
   FormError,
   LoadingState,
   formatAppointmentDateTime,
@@ -135,26 +147,39 @@ export function StudentDashboardPage() {
                   value: String(overview?.counts.activeSupportCircles ?? 0),
                   caption: 'Connected university services',
                   tone: 'olive',
+                  icon: <Users className="h-4 w-4" />,
                 },
                 {
                   label: 'Open help requests',
                   value: String(overview?.counts.openHelpRequests ?? 0),
                   caption: 'Track them in Support requests',
                   tone: 'ink',
+                  icon: <MessageSquareHeart className="h-4 w-4" />,
                 },
                 {
                   label: 'Upcoming appointments',
                   value: String(overview?.counts.upcomingAppointments ?? 0),
                   caption: 'Booked with university services',
                   tone: 'olive',
+                  icon: <CalendarDays className="h-4 w-4" />,
                 },
                 {
                   label: 'Account security',
                   value: 'Verified',
                   caption: 'HTTP-only cookie & CSRF active',
                   tone: 'olive',
+                  icon: <ShieldCheck className="h-4 w-4" />,
                 },
               ]}
+            />
+
+            <StudentHomeHub
+              openHelpRequests={overview?.counts.openHelpRequests ?? 0}
+              upcomingAppointments={overview?.counts.upcomingAppointments ?? 0}
+              serviceCount={(overview?.services ?? SUPPORT_SERVICES).length}
+              profileCompleted={profile.completed}
+              onExploreSupport={() => navigate('/dashboard/student/directory')}
+              onBookAppointment={() => navigate('/dashboard/student/appointments')}
             />
 
             <div className="grid gap-5 lg:grid-cols-3">
@@ -191,10 +216,11 @@ export function StudentDashboardPage() {
                         {profile.yearOfStudy ? `Year ${profile.yearOfStudy}` : 'Not set'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1.5">
+                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
                       <span className="text-ink-500">Status</span>
                       <Badge variant="olive">{user?.isActive ? 'Active' : 'Inactive'}</Badge>
                     </div>
+                    <ProfileProgress profile={profile} />
                   </CardContent>
                 </Card>
 
@@ -237,14 +263,20 @@ export function StudentDashboardPage() {
                     </div>
                   ) : (
                     overview!.upcomingAppointments.map((appointment) => (
-                      <div key={appointment.id} className="rounded-lg bg-row px-4 py-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-medium text-ink-900">{appointment.serviceName}</p>
-                          <Badge variant="olive">{APPOINTMENT_MODE_LABELS[appointment.mode]}</Badge>
+                      <div
+                        key={appointment.id}
+                        className="flex items-center gap-3.5 rounded-lg bg-row px-4 py-3 transition-colors hover:bg-olive-50"
+                      >
+                        <AppointmentDateBlock iso={appointment.scheduledAt} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm font-medium text-ink-900">{appointment.serviceName}</p>
+                            <Badge variant="olive">{APPOINTMENT_MODE_LABELS[appointment.mode]}</Badge>
+                          </div>
+                          <p className="mt-1 text-xs text-ink-500">
+                            {formatAppointmentDateTime(appointment.scheduledAt)}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs text-ink-500">
-                          {formatAppointmentDateTime(appointment.scheduledAt)}
-                        </p>
                       </div>
                     ))
                   )}
@@ -315,5 +347,143 @@ export function StudentDashboardPage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+interface StudentHomeHubProps {
+  openHelpRequests: number;
+  upcomingAppointments: number;
+  serviceCount: number;
+  profileCompleted: boolean;
+  onExploreSupport: () => void;
+  onBookAppointment: () => void;
+}
+
+function StudentHomeHub({
+  openHelpRequests,
+  upcomingAppointments,
+  serviceCount,
+  profileCompleted,
+  onExploreSupport,
+  onBookAppointment,
+}: StudentHomeHubProps) {
+  const summary =
+    openHelpRequests > 0 || upcomingAppointments > 0
+      ? `You have ${openHelpRequests} open help ${openHelpRequests === 1 ? 'request' : 'requests'} and ${upcomingAppointments} upcoming ${upcomingAppointments === 1 ? 'appointment' : 'appointments'}.`
+      : profileCompleted
+        ? 'Explore university services, book appointments, and track your support requests in one place.'
+        : 'Complete your profile so university services can tailor support to you.';
+
+  const tiles = [
+    {
+      label: 'Support requests',
+      caption: `${openHelpRequests} open`,
+      to: '/dashboard/student/requests',
+      icon: <MessageSquareHeart className="h-4 w-4" />,
+    },
+    {
+      label: 'Appointments',
+      caption: `${upcomingAppointments} upcoming`,
+      to: '/dashboard/student/appointments',
+      icon: <CalendarDays className="h-4 w-4" />,
+    },
+    {
+      label: 'Support directory',
+      caption: `${serviceCount} services`,
+      to: '/dashboard/student/directory',
+      icon: <BookOpen className="h-4 w-4" />,
+    },
+    {
+      label: 'Guidance & resources',
+      caption: `${GUIDANCE_RESOURCES.length} guides`,
+      to: '/dashboard/student/resources',
+      icon: <Compass className="h-4 w-4" />,
+    },
+  ];
+
+  return (
+    <section className="overflow-hidden rounded-xl bg-gradient-to-br from-olive-800 via-olive-700 to-olive-600 text-white shadow-sm">
+      <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-100/90">
+            Student home
+          </p>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight">{summary}</h2>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2.5">
+          <Button
+            size="sm"
+            className="bg-white text-olive-800 hover:bg-olive-50"
+            onClick={onExploreSupport}
+          >
+            Explore support
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            onClick={onBookAppointment}
+          >
+            Book appointment
+          </Button>
+        </div>
+      </div>
+      <div className="grid gap-2 border-t border-white/15 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <Link
+            key={tile.label}
+            to={tile.to}
+            className="group flex items-center gap-3 rounded-lg bg-white/10 px-3.5 py-3 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+              {tile.icon}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{tile.label}</span>
+              <span className="block text-[11px] text-olive-100/80">{tile.caption}</span>
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProfileProgress({
+  profile,
+}: {
+  profile: { department: string | null; yearOfStudy: number | null; studentIdentifier: string | null };
+}) {
+  const filled = [profile.department, profile.yearOfStudy, profile.studentIdentifier].filter(
+    Boolean,
+  ).length;
+  const percent = Math.round((filled / 3) * 100);
+  const navigate = useNavigate();
+
+  return (
+    <div className="pt-1">
+      <div className="flex items-center justify-between">
+        <span className="text-ink-500">Profile completion</span>
+        <span className="font-medium tabular-nums text-ink-700">{percent}%</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-row">
+        <div
+          className="h-full rounded-full bg-olive-500 transition-all"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      {percent < 100 ? (
+        <button
+          type="button"
+          className="mt-2 font-medium text-olive-700 hover:underline"
+          onClick={() => navigate('/dashboard/student/profile')}
+        >
+          Complete your profile
+        </button>
+      ) : (
+        <p className="mt-2 text-[11px] text-ink-400">All profile details provided</p>
+      )}
+    </div>
   );
 }

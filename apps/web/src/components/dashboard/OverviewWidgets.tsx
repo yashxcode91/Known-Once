@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
@@ -7,15 +8,36 @@ export interface KpiStat {
   value: string;
   caption: string;
   tone?: 'olive' | 'terracotta' | 'ink';
+  icon?: ReactNode;
 }
 
 export function KpiGrid({ stats }: { stats: KpiStat[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((stat) => (
-        <Card key={stat.label}>
+        <Card
+          key={stat.label}
+          className="transition-shadow duration-200 hover:shadow-[0_6px_20px_rgba(34,37,32,0.08)]"
+        >
           <CardContent className="p-5">
-            <p className="text-xs font-medium text-ink-500">{stat.label}</p>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs font-medium text-ink-500">{stat.label}</p>
+              {stat.icon && (
+                <span
+                  className={cn(
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                    stat.tone === 'terracotta'
+                      ? 'bg-terracotta-50 text-terracotta-600'
+                      : stat.tone === 'ink'
+                        ? 'bg-row text-ink-700'
+                        : 'bg-olive-100 text-olive-700',
+                  )}
+                  aria-hidden="true"
+                >
+                  {stat.icon}
+                </span>
+              )}
+            </div>
             <p
               className={cn(
                 'mt-2.5 text-3xl font-semibold tracking-tight tabular-nums',
@@ -201,7 +223,7 @@ export function AttentionListCard({
         {rows.map((row) => (
           <div
             key={row.title}
-            className="flex items-center justify-between gap-4 rounded-lg bg-row px-4 py-3"
+            className="flex items-center justify-between gap-4 rounded-lg bg-row px-4 py-3 transition-colors hover:bg-olive-50"
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink-900">{row.title}</p>

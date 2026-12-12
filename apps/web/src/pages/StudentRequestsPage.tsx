@@ -268,25 +268,45 @@ export function StudentRequestsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-1">
-            <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
-              <Input
-                type="search"
-                placeholder="Search your requests…"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                aria-label="Search support requests"
-              />
-              <Select
-                aria-label="Filter by status"
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-              >
-                {STATUS_FILTERS.map((filter) => (
-                  <option key={filter.value} value={filter.value}>
+            <Input
+              type="search"
+              placeholder="Search your requests…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search support requests"
+            />
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+              {STATUS_FILTERS.map((filter) => {
+                const count =
+                  filter.value === 'ALL'
+                    ? (requestsQuery.data?.length ?? 0)
+                    : (requestsQuery.data?.filter((r) => r.status === filter.value).length ?? 0);
+                const isActive = statusFilter === filter.value;
+                return (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    onClick={() => setStatusFilter(filter.value)}
+                    aria-pressed={isActive}
+                    className={
+                      isActive
+                        ? 'inline-flex items-center gap-1.5 rounded-full bg-olive-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-olive-700'
+                        : 'inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:bg-row'
+                    }
+                  >
                     {filter.label}
-                  </option>
-                ))}
-              </Select>
+                    <span
+                      className={
+                        isActive
+                          ? 'rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums'
+                          : 'rounded-full bg-row px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ink-500'
+                      }
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             {requestsQuery.isLoading ? (

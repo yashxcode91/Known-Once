@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { CategoryIcon } from '@/components/student/CategoryIcon';
 import { FormError, LoadingState, Select } from '@/components/student/StudentFormControls';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { fetchGuidanceResources } from '@/services/student.service';
@@ -99,10 +100,16 @@ export function StudentResourcesPage() {
             {filteredResources.map((resource) => {
               const isOpen = openResourceId === resource.id;
               return (
-                <Card key={resource.id} className="flex flex-col">
+                <Card
+                  key={resource.id}
+                  className="flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(34,37,32,0.10)]"
+                >
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-3">
-                      <CardTitle className="text-base">{resource.title}</CardTitle>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <CategoryIcon category={resource.category} />
+                        <CardTitle className="text-base">{resource.title}</CardTitle>
+                      </div>
                       <Badge variant="sand" className="shrink-0">
                         {CATEGORY_LABELS[resource.category]}
                       </Badge>

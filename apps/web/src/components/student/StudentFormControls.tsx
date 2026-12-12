@@ -70,6 +70,24 @@ export function formatAppointmentDateTime(iso: string): string {
   });
 }
 
+export function AppointmentDateBlock({ iso }: { iso: string }) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return (
+    <div
+      className="flex w-12 shrink-0 flex-col items-center rounded-lg bg-white py-1.5 shadow-xs ring-1 ring-hairline"
+      aria-hidden="true"
+    >
+      <span className="text-base font-semibold leading-none text-olive-700 tabular-nums">
+        {date.getDate()}
+      </span>
+      <span className="mt-1 text-[10px] font-semibold tracking-wider text-ink-400">
+        {date.toLocaleString(undefined, { month: 'short' }).toUpperCase()}
+      </span>
+    </div>
+  );
+}
+
 export function formatRequestDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
