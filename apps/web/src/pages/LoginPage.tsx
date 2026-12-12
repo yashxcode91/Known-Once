@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Lock } from 'lucide-react';
-import { loginSchema, type LoginInput } from '@student-wellbeing/shared';
+import { Lock, ShieldCheck } from 'lucide-react';
+import { ROLES, loginSchema, type LoginInput } from '@student-wellbeing/shared';
 import { BrandMark } from '@/components/BrandMark';
 import {
   getOAuthErrorMessage,
@@ -55,8 +55,19 @@ export function LoginPage() {
     clearOAuthError();
     try {
       const user = await login(data);
-      const destination = from || getDashboardPathForRole(user.role);
-      navigate(destination, { replace: true });
+      const dashboardPath = getDashboardPathForRole(user.role);
+      // Only honor a post-login redirect target that this role may access; a stale
+      // `from` left by a previous session on this tab (e.g. admin -> student) must
+      // not send the user to a dashboard their role cannot open.
+      const allowedPrefixes =
+        user.role === ROLES.ADMIN
+          ? ['/dashboard/student', '/dashboard/staff', '/dashboard/admin']
+          : [dashboardPath];
+      const safeFrom =
+        from && allowedPrefixes.some((prefix) => from === prefix || from.startsWith(`${prefix}/`))
+          ? from
+          : null;
+      navigate(safeFrom ?? dashboardPath, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setServerError(err.message);
@@ -133,6 +144,16 @@ export function LoginPage() {
             Don&apos;t have an account?{' '}
             <Link to="/register" className="font-medium text-olive-700 hover:underline">
               Create student account
+            </Link>
+          </p>
+
+          <p className="text-center text-xs text-ink-500">
+            <Link
+              to="/admin/login"
+              className="inline-flex items-center gap-1.5 font-medium text-olive-700 hover:underline"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Administrator sign-in
             </Link>
           </p>
         </CardContent>

@@ -1,11 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
   GUIDANCE_RESOURCES,
-  SUPPORT_SERVICES,
   type CreateAppointmentInput,
   type CreateSupportRequestInput,
   type UpdateStudentProfileInput,
 } from '@student-wellbeing/shared';
+import { listActiveServices } from '../services/serviceCatalog.service.js';
 import {
   cancelAppointment,
   cancelSupportRequest,
@@ -121,8 +121,17 @@ export async function cancelAppointmentHandler(
   }
 }
 
-export function directoryHandler(_req: Request, res: Response): void {
-  res.status(200).json({ services: SUPPORT_SERVICES });
+export async function directoryHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const services = await listActiveServices();
+    res.status(200).json({ services });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export function resourcesHandler(_req: Request, res: Response): void {

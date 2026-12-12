@@ -58,6 +58,7 @@ type MockAppointment = {
 const users = new Map<string, MockUser>();
 const supportRequests = new Map<string, MockSupportRequest>();
 const appointments = new Map<string, MockAppointment>();
+const supportServices = new Map<string, any>();
 
 function findUser(where: { id?: string; email?: string; username?: string }): MockUser | null {
   for (const u of users.values()) {
@@ -198,6 +199,31 @@ vi.mock('../config/prisma.js', () => ({
         return row;
       }),
     },
+    supportService: {
+      upsert: vi.fn(async ({ where, create }: { where: { slug: string }; create: any }) => {
+        const existing = supportServices.get(where.slug);
+        if (existing) return existing;
+        const row = {
+          id: `svc_${where.slug}`,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          ...create,
+        };
+        supportServices.set(where.slug, row);
+        return row;
+      }),
+      findMany: vi.fn(async ({ where }: { where?: any } = {}) => {
+        let rows = Array.from(supportServices.values());
+        if (where?.isActive !== undefined) rows = rows.filter((r) => r.isActive === where.isActive);
+        return rows;
+      }),
+      findUnique: vi.fn(async ({ where }: { where: { slug: string } }) => {
+        return supportServices.get(where.slug) ?? null;
+      }),
+    },
+    department: {
+      findFirst: vi.fn(async () => null),
+    },
   },
 }));
 
@@ -236,6 +262,7 @@ describe('Student portal API', () => {
     users.clear();
     supportRequests.clear();
     appointments.clear();
+    supportServices.clear();
   });
 
   it('requires authentication for portal, directory, and resources', async () => {
@@ -320,6 +347,21 @@ describe('Student portal API', () => {
     const portalAfterCreate = await agent.get('/api/student/portal');
     expect(portalAfterCreate.body.counts.openHelpRequests).toBe(1);
     expect(portalAfterCreate.body.counts.activeSupportCircles).toBe(1);
+
+    // Empty select values from the web form ("No preference") must be accepted as unset
+    const emptyOptionalFields = await agent
+      .post('/api/student/support-requests')
+      .set('X-CSRF-Token', csrfToken)
+      .send({
+        title: 'Empty optional fields',
+        description: 'No service or contact preference selected in the form.',
+        category: 'ACADEMIC',
+        serviceId: '',
+        urgency: 'NORMAL',
+        preferredContact: '',
+      });
+    expect(emptyOptionalFields.status).toBe(201);
+    expect(emptyOptionalFields.body.request.preferredContact).toBeNull();
 
     // Another student cannot cancel this request
     const { agent: otherAgent, csrfToken: otherCsrf } = await registerAndLogin(

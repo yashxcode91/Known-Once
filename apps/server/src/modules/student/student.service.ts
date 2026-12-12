@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client';
 import {
-  SUPPORT_SERVICES,
   getSupportServiceById,
   type AppointmentMode,
   type AppointmentStatus,
@@ -17,6 +16,11 @@ import {
 import { prisma } from '../../config/prisma.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { toSafeUser } from '../auth/auth.service.js';
+import {
+  getActiveServiceBySlug,
+  getServiceNameMap,
+  listActiveServices,
+} from '../services/serviceCatalog.service.js';
 
 type SupportRequestRow = {
   id: string;
@@ -43,14 +47,19 @@ type AppointmentRow = {
   updatedAt: Date;
 };
 
-export function toSafeSupportRequest(row: SupportRequestRow): SafeSupportRequest {
+export function toSafeSupportRequest(
+  row: SupportRequestRow,
+  serviceNames?: Map<string, string>,
+): SafeSupportRequest {
   return {
     id: row.id,
     title: row.title,
     description: row.description,
     category: row.category as SupportRequestCategory,
     serviceId: row.serviceId,
-    serviceName: row.serviceId ? (getSupportServiceById(row.serviceId)?.name ?? null) : null,
+    serviceName: row.serviceId
+      ? (serviceNames?.get(row.serviceId) ?? getSupportServiceById(row.serviceId)?.name ?? null)
+      : null,
     urgency: row.urgency as SupportRequestUrgency,
     status: row.status as SupportRequestStatus,
     preferredContact: row.preferredContact,
@@ -111,6 +120,11 @@ export async function getStudentPortalOverview(userId: string): Promise<StudentP
     profile?.department && profile?.yearOfStudy && profile?.studentIdentifier,
   );
 
+  const [serviceNames, services] = await Promise.all([
+    getServiceNameMap(),
+    listActiveServices(),
+  ]);
+
   return {
     scope: 'student',
     userId: user.id,
@@ -128,8 +142,8 @@ export async function getStudentPortalOverview(userId: string): Promise<StudentP
       completed,
     },
     upcomingAppointments: upcoming.map(toSafeAppointment),
-    recentRequests: recentRequests.map(toSafeSupportRequest),
-    services: SUPPORT_SERVICES,
+    recentRequests: recentRequests.map((row) => toSafeSupportRequest(row, serviceNames)),
+    services,
   };
 }
 
@@ -141,6 +155,20 @@ export async function updateStudentProfile(userId: string, input: UpdateStudentP
     });
     if (existingUsername && existingUsername.id !== userId) {
       throw new ConflictError('This username is already taken', 'USERNAME_EXISTS');
+    }
+  }
+
+  // Link the free-text department to a real Department record when one matches.
+  let linkedDepartmentId: string | null | undefined;
+  if (input.department !== undefined) {
+    if (input.department) {
+      const matched = await prisma.department.findFirst({
+        where: { name: { equals: input.department, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      linkedDepartmentId = matched?.id ?? null;
+    } else {
+      linkedDepartmentId = null;
     }
   }
 
@@ -156,10 +184,12 @@ export async function updateStudentProfile(userId: string, input: UpdateStudentP
               studentIdentifier: input.studentIdentifier ?? null,
               department: input.department ?? null,
               yearOfStudy: input.yearOfStudy ?? null,
+              departmentId: linkedDepartmentId ?? null,
             },
             update: {
               ...(input.studentIdentifier !== undefined ? { studentIdentifier: input.studentIdentifier ?? null } : {}),
               ...(input.department !== undefined ? { department: input.department ?? null } : {}),
+              ...(linkedDepartmentId !== undefined ? { departmentId: linkedDepartmentId } : {}),
               ...(input.yearOfStudy !== undefined ? { yearOfStudy: input.yearOfStudy } : {}),
             },
           },
@@ -193,18 +223,21 @@ export async function updateStudentProfile(userId: string, input: UpdateStudentP
 }
 
 export async function listSupportRequests(userId: string): Promise<SafeSupportRequest[]> {
-  const rows = await prisma.supportRequest.findMany({
-    where: { userId },
-    orderBy: { createdAt: 'desc' },
-  });
-  return rows.map(toSafeSupportRequest);
+  const [rows, serviceNames] = await Promise.all([
+    prisma.supportRequest.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    }),
+    getServiceNameMap(),
+  ]);
+  return rows.map((row) => toSafeSupportRequest(row, serviceNames));
 }
 
 export async function createSupportRequest(
   userId: string,
   input: CreateSupportRequestInput,
 ): Promise<SafeSupportRequest> {
-  if (input.serviceId && !getSupportServiceById(input.serviceId)) {
+  if (input.serviceId && !(await getActiveServiceBySlug(input.serviceId))) {
     throw new BadRequestError('Selected service is not available', 'SERVICE_NOT_FOUND');
   }
 
@@ -220,7 +253,7 @@ export async function createSupportRequest(
       status: 'OPEN',
     },
   });
-  return toSafeSupportRequest(row);
+  return toSafeSupportRequest(row, await getServiceNameMap());
 }
 
 export async function cancelSupportRequest(
@@ -241,7 +274,7 @@ export async function cancelSupportRequest(
     where: { id: requestId },
     data: { status: 'CANCELLED' },
   });
-  return toSafeSupportRequest(row);
+  return toSafeSupportRequest(row, await getServiceNameMap());
 }
 
 export async function listAppointments(userId: string): Promise<SafeAppointment[]> {
@@ -256,7 +289,7 @@ export async function createAppointment(
   userId: string,
   input: CreateAppointmentInput,
 ): Promise<SafeAppointment> {
-  const service = getSupportServiceById(input.serviceId);
+  const service = await getActiveServiceBySlug(input.serviceId);
   if (!service) {
     throw new BadRequestError('Selected service is not available', 'SERVICE_NOT_FOUND');
   }
@@ -269,7 +302,7 @@ export async function createAppointment(
   const row = await prisma.appointment.create({
     data: {
       userId,
-      serviceId: service.id,
+      serviceId: service.slug,
       serviceName: service.name,
       scheduledAt,
       mode: input.mode,

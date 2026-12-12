@@ -1,4 +1,4 @@
-import type { ReactNode, SelectHTMLAttributes } from 'react';
+import { forwardRef, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export const selectClassName =
@@ -16,19 +16,24 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
 }
 
-export function Select({ className, error, children, ...props }: SelectProps) {
-  return (
-    <div className="w-full">
-      <select
-        className={cn(selectClassName, error && 'border-terracotta-600', className)}
-        {...props}
-      >
-        {children}
-      </select>
-      {error && <p className="mt-1.5 text-xs text-terracotta-600">{error}</p>}
-    </div>
-  );
-}
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(
+  ({ className, error, children, ...props }, ref) => {
+    return (
+      <div className="w-full">
+        <select
+          ref={ref}
+          className={cn(selectClassName, error && 'border-terracotta-600', className)}
+          {...props}
+        >
+          {children}
+        </select>
+        {error && <p className="mt-1.5 text-xs text-terracotta-600">{error}</p>}
+      </div>
+    );
+  },
+);
+
+Select.displayName = 'Select';
 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;

@@ -4,6 +4,12 @@ import { ROLES } from '@student-wellbeing/shared';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AuthProvider, getDashboardPathForRole, useAuth } from '@/hooks/useAuth';
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
+import { AdminDepartmentsPage } from '@/pages/AdminDepartmentsPage';
+import { AdminGovernancePage } from '@/pages/AdminGovernancePage';
+import { AdminLoginPage } from '@/pages/AdminLoginPage';
+import { AdminOutcomesPage } from '@/pages/AdminOutcomesPage';
+import { AdminReferralsPage } from '@/pages/AdminReferralsPage';
+import { AdminServicesPage } from '@/pages/AdminServicesPage';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -41,6 +47,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
@@ -63,6 +70,11 @@ export function App() {
 
             <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
               <Route path="/dashboard/admin" element={<AdminDashboardPage />} />
+              <Route path="/dashboard/admin/departments" element={<AdminDepartmentsPage />} />
+              <Route path="/dashboard/admin/referrals" element={<AdminReferralsPage />} />
+              <Route path="/dashboard/admin/governance" element={<AdminGovernancePage />} />
+              <Route path="/dashboard/admin/outcomes" element={<AdminOutcomesPage />} />
+              <Route path="/dashboard/admin/configuration" element={<AdminServicesPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

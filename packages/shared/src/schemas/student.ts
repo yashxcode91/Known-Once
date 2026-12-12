@@ -70,7 +70,8 @@ export const createSupportRequestSchema = z.object({
     .enum(['EMAIL', 'PHONE', 'IN_PERSON'], {
       errorMap: () => ({ message: 'Please choose a preferred contact method' }),
     })
-    .optional(),
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
 });
 
 export type CreateSupportRequestInput = z.infer<typeof createSupportRequestSchema>;

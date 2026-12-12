@@ -91,11 +91,11 @@ export function DashboardLayout({
           { label: 'Overview', to: '/dashboard/admin', icon: LayoutGrid, active: location.pathname === '/dashboard/admin' },
           { label: 'Support Staff View', to: '/dashboard/staff', icon: UserCheck, active: location.pathname === '/dashboard/staff' },
           { label: 'Student View', to: '/dashboard/student', icon: Compass, active: location.pathname === '/dashboard/student' },
-          { label: 'Departments & capacity', to: '#departments', icon: FolderKanban, upcoming: true },
-          { label: 'Referral oversight', to: '#referrals', icon: ClipboardList, upcoming: true },
-          { label: 'Governance & access', to: '#governance', icon: ShieldCheck, upcoming: true },
-          { label: 'Outcomes & reports', to: '#outcomes', icon: BarChart3, upcoming: true },
-          { label: 'Service configuration', to: '#config', icon: Settings, upcoming: true },
+          { label: 'Departments & capacity', to: '/dashboard/admin/departments', icon: FolderKanban, active: location.pathname.startsWith('/dashboard/admin/departments') },
+          { label: 'Referral oversight', to: '/dashboard/admin/referrals', icon: ClipboardList, active: location.pathname.startsWith('/dashboard/admin/referrals') },
+          { label: 'Governance & access', to: '/dashboard/admin/governance', icon: ShieldCheck, active: location.pathname.startsWith('/dashboard/admin/governance') },
+          { label: 'Outcomes & reports', to: '/dashboard/admin/outcomes', icon: BarChart3, active: location.pathname.startsWith('/dashboard/admin/outcomes') },
+          { label: 'Service configuration', to: '/dashboard/admin/configuration', icon: Settings, active: location.pathname.startsWith('/dashboard/admin/configuration') },
         ]
       : user?.role === ROLES.SUPPORT_STAFF
         ? [

@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import studentRoutes from './modules/student/student.routes.js';
 import protectedRoutes from './routes/protected.routes.js';
@@ -33,6 +34,7 @@ export function createApp(): Express {
   // Routes
   app.use('/api/auth', authRoutes);
   app.use('/api/student', studentRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api', protectedRoutes);
 
   // Error handling

@@ -229,23 +229,6 @@ export function StudentProfilePage() {
               </div>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Account security</CardTitle>
-              <CardDescription>How your session is protected</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 pt-1 text-xs leading-relaxed text-ink-500">
-              <p>
-                <span className="font-semibold text-ink-900">HTTP-only cookie &amp; CSRF active.</span>{' '}
-                Your sign-in session is verified by the server on every request.
-              </p>
-              <p>
-                You can sign out any time from the sidebar. Signing out clears your session cookie
-                immediately.
-              </p>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </DashboardLayout>
