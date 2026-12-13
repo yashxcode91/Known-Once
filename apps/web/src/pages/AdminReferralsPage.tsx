@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, RefreshCw } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   REQUEST_STATUS_LABELS,
@@ -47,6 +47,7 @@ export function AdminReferralsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -73,6 +74,7 @@ export function AdminReferralsPage() {
     return referrals.filter((referral) => {
       if (statusFilter !== 'ALL' && referral.status !== statusFilter) return false;
       if (categoryFilter !== 'ALL' && referral.category !== categoryFilter) return false;
+      if (overdueOnly && !referral.isOverdue) return false;
       if (!term) return true;
       return (
         referral.title.toLowerCase().includes(term) ||
@@ -82,7 +84,7 @@ export function AdminReferralsPage() {
         (referral.serviceName ?? '').toLowerCase().includes(term)
       );
     });
-  }, [referrals, search, statusFilter, categoryFilter]);
+  }, [referrals, search, statusFilter, categoryFilter, overdueOnly]);
 
   return (
     <DashboardLayout
@@ -97,43 +99,63 @@ export function AdminReferralsPage() {
         <FormError message={errorMessage} />
         <FormSuccess message={successMessage} />
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-          {STATUS_FILTERS.map((filter) => {
-            const count =
-              filter.value === 'ALL'
-                ? referrals.length
-                : referrals.filter((r) => r.status === filter.value).length;
-            const isActive = statusFilter === filter.value;
-            return (
-              <button
-                key={filter.value}
-                type="button"
-                onClick={() => setStatusFilter(filter.value)}
-                aria-pressed={isActive}
-                className={
-                  isActive
-                    ? 'inline-flex items-center gap-1.5 rounded-full bg-olive-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-olive-700'
-                    : 'inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:bg-row'
-                }
-              >
-                {filter.label}
-                <span
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+            {STATUS_FILTERS.map((filter) => {
+              const count =
+                filter.value === 'ALL'
+                  ? referrals.length
+                  : referrals.filter((r) => r.status === filter.value).length;
+              const isActive = statusFilter === filter.value;
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => setStatusFilter(filter.value)}
+                  aria-pressed={isActive}
                   className={
                     isActive
-                      ? 'rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums'
-                      : 'rounded-full bg-row px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ink-500'
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-olive-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-olive-700'
+                      : 'inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:bg-row'
                   }
                 >
-                  {count}
-                </span>
+                  {filter.label}
+                  <span
+                    className={
+                      isActive
+                        ? 'rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums'
+                        : 'rounded-full bg-row px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ink-500'
+                    }
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+            {overdueCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setOverdueOnly((prev) => !prev)}
+                aria-pressed={overdueOnly}
+                className={
+                  overdueOnly
+                    ? 'inline-flex items-center gap-1.5 rounded-full bg-terracotta-600 px-3 py-1.5 text-xs font-medium text-white transition-colors'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-terracotta-500/30 bg-terracotta-50 px-3 py-1.5 text-xs font-medium text-terracotta-600 transition-colors hover:bg-terracotta-500/10'
+                }
+              >
+                {overdueCount} overdue (7d+)
               </button>
-            );
-          })}
-          {overdueCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-terracotta-50 px-3 py-1.5 text-xs font-medium text-terracotta-600">
-              {overdueCount} overdue (7d+)
-            </span>
-          )}
+            )}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void referralsQuery.refetch()}
+            disabled={referralsQuery.isFetching}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${referralsQuery.isFetching ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
         </div>
 
         <Card>
@@ -222,6 +244,11 @@ function ReferralRow({
   const [serviceId, setServiceId] = useState(referral.serviceId ?? '');
   const [isSaving, setIsSaving] = useState(false);
 
+  useEffect(() => {
+    setStatus(referral.status);
+    setServiceId(referral.serviceId ?? '');
+  }, [referral.status, referral.serviceId]);
+
   const saveMutation = useMutation({
     mutationFn: () =>
       updateReferral(referral.id, {
@@ -282,35 +309,33 @@ function ReferralRow({
           )}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-hairline pt-3 sm:flex-row sm:items-end">
-          <div className="sm:w-44">
-            <Select
-              aria-label="Referral status"
-              value={status}
-              onChange={(event) => setStatus(event.target.value as SupportRequestStatus)}
-            >
-              {SUPPORT_REQUEST_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {REQUEST_STATUS_LABELS[value]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="sm:w-64">
-            <Select
-              aria-label="Routed service"
-              value={serviceId}
-              onChange={(event) => setServiceId(event.target.value)}
-            >
-              <option value="">No service routed</option>
-              {services.map((service) => (
-                <option key={service.slug} value={service.slug}>
-                  {service.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button size="sm" disabled={isSaving} onClick={handleSave}>
+        <div className="flex flex-col gap-2.5 border-t border-hairline pt-3 md:flex-row md:flex-wrap md:items-center">
+          <Select
+            wrapperClassName="w-full md:w-44"
+            aria-label="Referral status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as SupportRequestStatus)}
+          >
+            {SUPPORT_REQUEST_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {REQUEST_STATUS_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+          <Select
+            wrapperClassName="w-full md:w-64"
+            aria-label="Routed service"
+            value={serviceId}
+            onChange={(event) => setServiceId(event.target.value)}
+          >
+            <option value="">No service routed</option>
+            {services.map((service) => (
+              <option key={service.slug} value={service.slug}>
+                {service.name}
+              </option>
+            ))}
+          </Select>
+          <Button size="sm" className="shrink-0 self-start md:self-auto" disabled={isSaving} onClick={handleSave}>
             {isSaving ? 'Saving…' : 'Save changes'}
           </Button>
         </div>
