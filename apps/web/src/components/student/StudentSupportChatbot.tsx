@@ -166,6 +166,47 @@ export function StudentSupportChatbot() {
             </div>
           ))}
         </div>
+
+        {showGrid && (
+          <div className="sticky bottom-0 mt-3 rounded-xl border border-hairline bg-white p-2.5 shadow-lg">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-[11px] font-semibold text-ink-700">Quick topics (3×4)</span>
+              <button
+                type="button"
+                onClick={() => setShowGrid(false)}
+                className="text-[11px] text-ink-400 hover:text-ink-900 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {CHAT_TOPICS.map((topic) => {
+                const Icon = topic.icon;
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => appendTopicReply(topic.question, topic)}
+                    className={cn(
+                      'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer',
+                      topic.urgent
+                        ? 'border-terracotta-500/30 bg-terracotta-50 text-terracotta-600 hover:bg-terracotta-500/10'
+                        : 'border-hairline bg-surface text-ink-800 hover:border-olive-300 hover:bg-olive-50',
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        'h-3 w-3 shrink-0',
+                        topic.urgent ? 'text-terracotta-600' : 'text-olive-700',
+                      )}
+                    />
+                    <span className="truncate">{topic.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
