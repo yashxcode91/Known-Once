@@ -171,3 +171,12 @@ export const CHAT_TOPICS: ChatTopic[] = [
     icon: Compass,
   },
 ];
+
+export function createWelcomeMessage(firstName: string): ChatMessage {
+  return {
+    id: 'welcome',
+    sender: 'bot',
+    text: `Hi ${firstName}! Tell me your concern (for example, "Hi, I have a concern about stress, deadlines, or housing") or pick a topic below.`,
+    showQuickTopics: true,
+  };
+}
