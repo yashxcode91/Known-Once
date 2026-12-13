@@ -314,6 +314,24 @@ describe('Student portal API', () => {
     const portal = await agent.get('/api/student/portal');
     expect(portal.body.profile.completed).toBe(true);
     expect(portal.body.profile.department).toBe('Computer Science');
+
+    // Clearing optional fields sets them to null and updates completion
+    const cleared = await agent
+      .put('/api/student/profile')
+      .set('X-CSRF-Token', csrfToken)
+      .send({
+        fullName: 'Updated Name',
+        department: null,
+        studentIdentifier: '',
+        yearOfStudy: null,
+      });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.studentProfile.department).toBeNull();
+    expect(cleared.body.studentProfile.studentIdentifier).toBeNull();
+    expect(cleared.body.studentProfile.yearOfStudy).toBeNull();
+
+    const portalAfterClear = await agent.get('/api/student/portal');
+    expect(portalAfterClear.body.profile.completed).toBe(false);
   });
 
   it('creates, lists, and cancels support requests with ownership checks', async () => {
