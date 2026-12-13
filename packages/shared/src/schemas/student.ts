@@ -5,14 +5,11 @@ import {
   SUPPORT_REQUEST_URGENCIES,
 } from '../constants/studentCatalog.js';
 
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .or(z.literal('').transform(() => undefined))
-    .or(z.null().transform(() => undefined));
+const clearableText = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string().trim().max(max).nullable().optional(),
+  );
 
 export const updateStudentProfileSchema = z.object({
   fullName: z
@@ -21,18 +18,20 @@ export const updateStudentProfileSchema = z.object({
     .min(2, 'Full name must be at least 2 characters')
     .max(100, 'Full name must be at most 100 characters')
     .optional(),
-  username: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(3, 'Username must be at least 3 characters')
-    .max(30, 'Username must be at most 30 characters')
-    .regex(/^[a-z0-9_.-]+$/, 'Username may only contain letters, numbers, dots, underscores, and hyphens')
-    .optional()
-    .or(z.literal('').transform(() => undefined))
-    .or(z.null().transform(() => undefined)),
-  studentIdentifier: optionalText(50),
-  department: optionalText(100),
+  username: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(3, 'Username must be at least 3 characters')
+      .max(30, 'Username must be at most 30 characters')
+      .regex(/^[a-z0-9_.-]+$/, 'Username may only contain letters, numbers, dots, underscores, and hyphens')
+      .nullable()
+      .optional(),
+  ),
+  studentIdentifier: clearableText(50),
+  department: clearableText(100),
   yearOfStudy: z
     .number({ invalid_type_error: 'Year of study must be a number' })
     .int('Year of study must be a whole number')
