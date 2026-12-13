@@ -89,12 +89,30 @@ function toAdminDepartment(row: DepartmentRow, stats: AdminDepartment['stats']):
 }
 
 export async function listDepartments() {
-  const categoryMap = await getServiceCategoryMap();
-  const [departments, scheduledAppointments] = await Promise.all([
+  const [
+    categoryMap,
+    departments,
+    scheduledAppointments,
+    studentProfiles,
+    linkedStaffUsers,
+    openRequests,
+  ] = await Promise.all([
+    getServiceCategoryMap(),
     prisma.department.findMany({ orderBy: [{ isActive: 'desc' }, { name: 'asc' }] }),
     prisma.appointment.findMany({
       where: { status: 'SCHEDULED' },
       select: { serviceId: true },
+    }),
+    prisma.studentProfile.findMany({
+      select: { departmentId: true },
+    }),
+    prisma.user.findMany({
+      where: { departmentId: { not: null }, role: 'SUPPORT_STAFF' },
+      select: { departmentId: true, role: true },
+    }),
+    prisma.supportRequest.findMany({
+      where: { status: { in: ['OPEN', 'IN_REVIEW'] } },
+      select: { category: true },
     }),
   ]);
 
@@ -106,31 +124,40 @@ export async function listDepartments() {
     }
   }
 
-  const enriched = await Promise.all(
-    departments.map(async (row) => {
-      const [students, supportStaff, openReferrals] = await Promise.all([
-        prisma.studentProfile.count({ where: { departmentId: row.id } }),
-        prisma.user.count({ where: { departmentId: row.id, role: 'SUPPORT_STAFF' } }),
-        row.category
-          ? prisma.supportRequest.count({
-              where: { category: row.category, status: { in: ['OPEN', 'IN_REVIEW'] } },
-            })
-          : Promise.resolve(0),
-      ]);
-      return toAdminDepartment(row, {
-        students,
-        supportStaff,
-        openReferrals,
-        scheduledAppointments: row.category ? (appointmentsByCategory.get(row.category) ?? 0) : 0,
-      });
+  const studentsByDeptId = new Map<string, number>();
+  let assignedStudents = 0;
+  let unassignedStudents = 0;
+  for (const profile of studentProfiles) {
+    if (profile.departmentId) {
+      studentsByDeptId.set(profile.departmentId, (studentsByDeptId.get(profile.departmentId) ?? 0) + 1);
+      assignedStudents += 1;
+    } else {
+      unassignedStudents += 1;
+    }
+  }
+
+  const staffByDeptId = new Map<string, number>();
+  let linkedSupportStaff = 0;
+  for (const staff of linkedStaffUsers) {
+    if (staff.role === 'SUPPORT_STAFF' && staff.departmentId) {
+      staffByDeptId.set(staff.departmentId, (staffByDeptId.get(staff.departmentId) ?? 0) + 1);
+      linkedSupportStaff += 1;
+    }
+  }
+
+  const openReferralsByCategory = new Map<string, number>();
+  for (const req of openRequests) {
+    openReferralsByCategory.set(req.category, (openReferralsByCategory.get(req.category) ?? 0) + 1);
+  }
+
+  const enriched = departments.map((row) =>
+    toAdminDepartment(row, {
+      students: studentsByDeptId.get(row.id) ?? 0,
+      supportStaff: staffByDeptId.get(row.id) ?? 0,
+      openReferrals: row.category ? (openReferralsByCategory.get(row.category) ?? 0) : 0,
+      scheduledAppointments: row.category ? (appointmentsByCategory.get(row.category) ?? 0) : 0,
     }),
   );
-
-  const [assignedStudents, unlinkedStudents, linkedSupportStaff] = await Promise.all([
-    prisma.studentProfile.count({ where: { departmentId: { not: null } } }),
-    prisma.studentProfile.count({ where: { departmentId: null } }),
-    prisma.user.count({ where: { departmentId: { not: null }, role: 'SUPPORT_STAFF' } }),
-  ]);
 
   return {
     departments: enriched,
@@ -138,7 +165,7 @@ export async function listDepartments() {
       totalDepartments: departments.length,
       activeDepartments: departments.filter((d) => d.isActive).length,
       assignedStudents,
-      unassignedStudents: unlinkedStudents,
+      unassignedStudents,
       linkedSupportStaff,
     },
   };
@@ -193,21 +220,33 @@ export async function updateDepartment(id: string, input: UpdateDepartmentInput)
       },
     });
 
-    const [students, supportStaff, openReferrals] = await Promise.all([
-      prisma.studentProfile.count({ where: { departmentId: row.id } }),
-      prisma.user.count({ where: { departmentId: row.id, role: 'SUPPORT_STAFF' } }),
-      row.category
-        ? prisma.supportRequest.count({
-            where: { category: row.category, status: { in: ['OPEN', 'IN_REVIEW'] } },
-          })
-        : Promise.resolve(0),
-    ]);
+    const [students, supportStaff, openReferrals, categoryMap, scheduledAppointments] =
+      await Promise.all([
+        prisma.studentProfile.count({ where: { departmentId: row.id } }),
+        prisma.user.count({ where: { departmentId: row.id, role: 'SUPPORT_STAFF' } }),
+        row.category
+          ? prisma.supportRequest.count({
+              where: { category: row.category, status: { in: ['OPEN', 'IN_REVIEW'] } },
+            })
+          : Promise.resolve(0),
+        row.category ? getServiceCategoryMap() : Promise.resolve(new Map<string, string>()),
+        row.category
+          ? prisma.appointment.findMany({
+              where: { status: 'SCHEDULED' },
+              select: { serviceId: true },
+            })
+          : Promise.resolve([]),
+      ]);
+
+    const scheduledForCategory = row.category
+      ? scheduledAppointments.filter((a) => categoryMap.get(a.serviceId) === row.category).length
+      : 0;
 
     return toAdminDepartment(row, {
       students,
       supportStaff,
       openReferrals,
-      scheduledAppointments: 0,
+      scheduledAppointments: scheduledForCategory,
     });
   } catch (err) {
     throwConflictFor(err, {
@@ -435,7 +474,7 @@ export async function listAdminServices(): Promise<AdminServiceConfig[]> {
 }
 
 export async function createAdminService(input: CreateServiceInput): Promise<AdminServiceConfig> {
-  const baseSlug = slugify(input.name);
+  const baseSlug = slugify(input.name).slice(0, 64) || 'service';
   let slug = baseSlug;
   let suffix = 2;
   while (await prisma.supportService.findUnique({ where: { slug }, select: { id: true } })) {
@@ -443,20 +482,34 @@ export async function createAdminService(input: CreateServiceInput): Promise<Adm
     suffix += 1;
   }
 
-  const row = await prisma.supportService.create({
-    data: {
-      slug,
-      name: input.name,
-      category: input.category,
-      description: input.description,
-      location: input.location,
-      contact: input.contact,
-      capacityPercent: input.capacityPercent,
-      isActive: input.isActive,
-      sortOrder: input.sortOrder,
-    },
-  });
-  return toAdminService(row);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const row = await prisma.supportService.create({
+        data: {
+          slug,
+          name: input.name,
+          category: input.category,
+          description: input.description,
+          location: input.location,
+          contact: input.contact,
+          capacityPercent: input.capacityPercent,
+          isActive: input.isActive,
+          sortOrder: input.sortOrder,
+        },
+      });
+      return toAdminService(row);
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002' && attempt < 2) {
+        slug = `${baseSlug}-${suffix}`;
+        suffix += 1;
+        continue;
+      }
+      throwConflictFor(err, {
+        slug: { message: 'A service with this slug already exists', code: 'SERVICE_SLUG_EXISTS' },
+      });
+    }
+  }
+  throw new ConflictError('A service with this slug already exists', 'SERVICE_SLUG_EXISTS');
 }
 
 export async function updateAdminService(slug: string, input: UpdateServiceInput): Promise<AdminServiceConfig> {
@@ -537,9 +590,9 @@ export async function getAdminReports(daysRaw: number): Promise<AdminReports> {
       prisma.studentProfile.findMany({
         select: { department: true, yearOfStudy: true, studentIdentifier: true },
       }),
-      prisma.department.count({ where: {} }).then(async (total) => ({
-        total,
-        active: await prisma.department.count({ where: { isActive: true } }),
+      prisma.department.findMany({ select: { isActive: true } }).then((rows) => ({
+        total: rows.length,
+        active: rows.filter((d) => d.isActive).length,
       })),
       listAllServices(),
     ]);
