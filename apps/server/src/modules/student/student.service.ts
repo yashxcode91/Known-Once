@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import {
+  SUPPORT_SERVICES,
   getSupportServiceById,
   type AppointmentMode,
   type AppointmentStatus,
@@ -19,7 +20,8 @@ import { toSafeUser } from '../auth/auth.service.js';
 import {
   getActiveServiceBySlug,
   getServiceNameMap,
-  listActiveServices,
+  listAllServices,
+  toStudentService,
 } from '../services/serviceCatalog.service.js';
 
 type SupportRequestRow = {
@@ -120,10 +122,15 @@ export async function getStudentPortalOverview(userId: string): Promise<StudentP
     profile?.department && profile?.yearOfStudy && profile?.studentIdentifier,
   );
 
-  const [serviceNames, services] = await Promise.all([
-    getServiceNameMap(),
-    listActiveServices(),
-  ]);
+  const allServices = await listAllServices();
+  const serviceNames = new Map<string, string>();
+  for (const service of SUPPORT_SERVICES) {
+    serviceNames.set(service.id, service.name);
+  }
+  for (const row of allServices) {
+    serviceNames.set(row.slug, row.name);
+  }
+  const services = allServices.filter((row) => row.isActive).map(toStudentService);
 
   return {
     scope: 'student',
@@ -177,7 +184,7 @@ export async function updateStudentProfile(userId: string, input: UpdateStudentP
       where: { id: userId },
       data: {
         ...(input.fullName ? { fullName: input.fullName } : {}),
-        ...(input.username ? { username: input.username } : {}),
+        ...(input.username !== undefined ? { username: input.username } : {}),
         studentProfile: {
           upsert: {
             create: {
