@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { LayoutGrid, MessageSquareHeart, RotateCcw, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { createWelcomeMessage, type ChatMessage } from './chatbotTopics';
 
 export function StudentSupportChatbot() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || 'there';
 
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +36,6 @@ export function StudentSupportChatbot() {
   return (
     <section
       aria-label="Known Once support assistant"
-      data-msg-count={messages.length}
       className="fixed right-4 bottom-4 z-50 flex h-[520px] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_18px_48px_rgba(34,37,32,0.20)] sm:right-5 sm:bottom-5 sm:w-[390px]"
     >
       <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-olive-800 via-olive-700 to-olive-600 px-3.5 py-3 text-white">
@@ -79,6 +80,43 @@ export function StudentSupportChatbot() {
           >
             <X className="h-4 w-4" />
           </button>
+        </div>
+      </div>
+
+      <div className="relative flex-1 overflow-y-auto bg-canvas/50 p-3.5">
+        <div className="space-y-3">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={cn('flex flex-col gap-2', msg.sender === 'user' ? 'items-end' : 'items-start')}
+            >
+              <div
+                className={cn(
+                  'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs',
+                  msg.sender === 'user'
+                    ? 'rounded-br-sm bg-olive-600 text-white'
+                    : msg.urgent
+                      ? 'rounded-bl-sm border border-terracotta-500/30 bg-terracotta-50 text-ink-900'
+                      : 'rounded-bl-sm border border-hairline bg-white text-ink-900',
+                )}
+              >
+                <p>{msg.text}</p>
+                {msg.actionLabel && msg.actionTo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate(msg.actionTo!);
+                      setIsOpen(false);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1 rounded-md bg-olive-100 px-2.5 py-1 text-[11px] font-semibold text-olive-800 transition-colors hover:bg-olive-200 cursor-pointer"
+                  >
+                    <span>{msg.actionLabel}</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
