@@ -4,7 +4,50 @@ import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, Send, X } from '
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
-import { CHAT_TOPICS, createWelcomeMessage, matchHardcodedTopic, type ChatMessage, type ChatTopic } from './chatbotTopics';
+import {
+  CHAT_TOPICS,
+  createWelcomeMessage,
+  matchHardcodedTopic,
+  type ChatMessage,
+  type ChatTopic,
+} from './chatbotTopics';
+
+function TopicGrid({
+  tileSurface,
+  onSelect,
+}: {
+  tileSurface: 'bg-white' | 'bg-surface';
+  onSelect: (topic: ChatTopic) => void;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Quick support topics">
+      {CHAT_TOPICS.map((topic) => {
+        const Icon = topic.icon;
+        return (
+          <button
+            key={topic.id}
+            type="button"
+            onClick={() => onSelect(topic)}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer',
+              topic.urgent
+                ? 'border-terracotta-500/30 bg-terracotta-50 text-terracotta-600 hover:bg-terracotta-500/10'
+                : `${tileSurface} border-hairline text-ink-700 hover:border-olive-200 hover:bg-olive-50`,
+            )}
+          >
+            <Icon
+              className={cn(
+                'h-3 w-3 shrink-0',
+                topic.urgent ? 'text-terracotta-600' : 'text-olive-700',
+              )}
+            />
+            <span className="truncate">{topic.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function StudentSupportChatbot() {
   const { user } = useAuth();
@@ -189,32 +232,10 @@ export function StudentSupportChatbot() {
 
               {msg.showQuickTopics && (
                 <div className="w-full pt-0.5">
-                  <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Quick support topics">
-                    {CHAT_TOPICS.map((topic) => {
-                      const Icon = topic.icon;
-                      return (
-                        <button
-                          key={topic.id}
-                          type="button"
-                          onClick={() => appendTopicReply(topic.question, topic)}
-                          className={cn(
-                            'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer',
-                            topic.urgent
-                              ? 'border-terracotta-500/30 bg-terracotta-50 text-terracotta-600 hover:bg-terracotta-500/10'
-                              : 'border-hairline bg-white text-ink-800 hover:border-olive-300 hover:bg-olive-50',
-                          )}
-                        >
-                          <Icon
-                            className={cn(
-                              'h-3 w-3 shrink-0',
-                              topic.urgent ? 'text-terracotta-600' : 'text-olive-700',
-                            )}
-                          />
-                          <span className="truncate">{topic.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <TopicGrid
+                    tileSurface="bg-white"
+                    onSelect={(topic) => appendTopicReply(topic.question, topic)}
+                  />
                 </div>
               )}
             </div>
@@ -234,32 +255,10 @@ export function StudentSupportChatbot() {
                 Close
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {CHAT_TOPICS.map((topic) => {
-                const Icon = topic.icon;
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => appendTopicReply(topic.question, topic)}
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer',
-                      topic.urgent
-                        ? 'border-terracotta-500/30 bg-terracotta-50 text-terracotta-600 hover:bg-terracotta-500/10'
-                        : 'border-hairline bg-surface text-ink-800 hover:border-olive-300 hover:bg-olive-50',
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        'h-3 w-3 shrink-0',
-                        topic.urgent ? 'text-terracotta-600' : 'text-olive-700',
-                      )}
-                    />
-                    <span className="truncate">{topic.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <TopicGrid
+              tileSurface="bg-surface"
+              onSelect={(topic) => appendTopicReply(topic.question, topic)}
+            />
           </div>
         )}
       </div>
