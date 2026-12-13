@@ -31,7 +31,12 @@ import {
 } from '@/components/student/StudentFormControls';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ApiError } from '@/lib/api';
-import { cancelSupportRequest, createSupportRequest, fetchSupportRequests } from '@/services/student.service';
+import {
+  cancelSupportRequest,
+  createSupportRequest,
+  fetchStudentDirectory,
+  fetchSupportRequests,
+} from '@/services/student.service';
 
 type StatusFilter = 'ALL' | SupportRequestStatus;
 
@@ -54,8 +59,15 @@ export function StudentRequestsPage() {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [search, setSearch] = useState('');
+
+  const directoryQuery = useQuery({
+    queryKey: ['student-directory'],
+    queryFn: fetchStudentDirectory,
+  });
+  const services = directoryQuery.data ?? SUPPORT_SERVICES;
 
   const requestsQuery = useQuery({
     queryKey: ['student-support-requests'],
@@ -82,14 +94,22 @@ export function StudentRequestsPage() {
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelSupportRequest(id),
     onSuccess: async () => {
+      setErrorMessage(null);
       setSuccessMessage('Support request cancelled.');
       await queryClient.invalidateQueries({ queryKey: ['student-support-requests'] });
       await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
+    },
+    onError: (err) => {
+      setSuccessMessage(null);
+      setErrorMessage(
+        err instanceof ApiError ? err.message : 'Unable to cancel that request. Please try again.',
+      );
     },
   });
 
   const onSubmit = async (data: CreateSupportRequestInput) => {
     setSuccessMessage(null);
+    setErrorMessage(null);
     try {
       await createSupportRequest(data);
       setSuccessMessage('Your support request has been submitted. A university service will follow up.');
@@ -104,7 +124,7 @@ export function StudentRequestsPage() {
       await queryClient.invalidateQueries({ queryKey: ['student-support-requests'] });
       await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
     } catch (err) {
-      setSuccessMessage(err instanceof ApiError ? err.message : 'Unable to submit your request. Please try again.');
+      setErrorMessage(err instanceof ApiError ? err.message : 'Unable to submit your request. Please try again.');
     }
   };
 
@@ -168,7 +188,7 @@ export function StudentRequestsPage() {
                     <FieldLabel htmlFor="request-service">University service (optional)</FieldLabel>
                     <Select id="request-service" error={errors.serviceId?.message} {...register('serviceId')}>
                       <option value="">No preference — route me to the right team</option>
-                      {SUPPORT_SERVICES.map((service) => (
+                      {services.map((service) => (
                         <option key={service.id} value={service.id}>
                           {service.name}
                         </option>
@@ -210,18 +230,8 @@ export function StudentRequestsPage() {
                   />
                 </div>
 
-                <FormError
-                  message={
-                    successMessage && !successMessage.startsWith('Your support request')
-                      ? successMessage
-                      : cancelMutation.isError
-                        ? 'Unable to cancel that request. Please try again.'
-                        : null
-                  }
-                />
-                <FormSuccess
-                  message={successMessage?.startsWith('Your support request') ? successMessage : null}
-                />
+                <FormError message={errorMessage} />
+                <FormSuccess message={successMessage} />
 
                 <Button type="submit" disabled={isSubmitting}>
                   <MessageSquareHeart className="h-3.5 w-3.5" />
@@ -364,7 +374,7 @@ export function StudentRequestsPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="shrink-0"
+                        className="shrink-0 self-start sm:self-auto"
                         disabled={cancelMutation.isPending}
                         onClick={() => cancelMutation.mutate(request.id)}
                       >
