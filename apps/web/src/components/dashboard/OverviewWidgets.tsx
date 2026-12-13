@@ -17,11 +17,11 @@ export function KpiGrid({ stats }: { stats: KpiStat[] }) {
       {stats.map((stat) => (
         <Card
           key={stat.label}
-          className="transition-shadow duration-200 hover:shadow-[0_6px_20px_rgba(34,37,32,0.08)]"
+          className="min-w-0 transition-shadow duration-200 hover:shadow-[0_6px_20px_rgba(34,37,32,0.08)]"
         >
           <CardContent className="p-5">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-xs font-medium text-ink-500">{stat.label}</p>
+              <p className="min-w-0 text-xs font-medium text-ink-500">{stat.label}</p>
               {stat.icon && (
                 <span
                   className={cn(
@@ -73,6 +73,7 @@ function buildPieSlices(slices: ShareSlice[]) {
     const startAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
     cumulative += slice.value;
     const endAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
+    const isFullCircle = slice.value > 0 && endAngle - startAngle >= Math.PI * 2 - 0.0001;
 
     const x1 = 50 + 46 * Math.cos(startAngle);
     const y1 = 50 + 46 * Math.sin(startAngle);
@@ -82,6 +83,7 @@ function buildPieSlices(slices: ShareSlice[]) {
 
     return {
       ...slice,
+      isFullCircle,
       d: `M 50 50 L ${x1} ${y1} A 46 46 0 ${largeArc} 1 ${x2} ${y2} Z`,
     };
   });
@@ -107,21 +109,25 @@ export function ShareBreakdownCard({
       <CardContent className="pt-2">
         <div className="flex flex-col items-center gap-6 sm:flex-row">
           <svg viewBox="0 0 100 100" className="h-40 w-40 shrink-0" aria-hidden="true">
-            {paths.map((slice) => (
-              <path key={slice.label} d={slice.d} fill={slice.color} />
-            ))}
+            {paths.map((slice) =>
+              slice.isFullCircle ? (
+                <circle key={slice.label} cx="50" cy="50" r="46" fill={slice.color} />
+              ) : (
+                <path key={slice.label} d={slice.d} fill={slice.color} />
+              ),
+            )}
           </svg>
-          <ul className="w-full space-y-2 text-xs">
+          <ul className="w-full min-w-0 space-y-2 text-xs">
             {slices.map((slice) => (
               <li key={slice.label} className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-ink-700">
+                <div className="flex min-w-0 items-center gap-2 text-ink-700">
                   <span
                     className="h-2.5 w-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: slice.color }}
                   />
-                  <span>{slice.label}</span>
+                  <span className="truncate">{slice.label}</span>
                 </div>
-                <span className="font-medium tabular-nums text-ink-900">
+                <span className="shrink-0 font-medium tabular-nums text-ink-900">
                   {slice.value} <span className="text-ink-400">· {slice.percent}</span>
                 </span>
               </li>
@@ -175,13 +181,15 @@ export function CapacityPressureCard({
           {items.map((item) => {
             const isHigh = item.tone === 'terracotta' || item.percent >= 90;
             return (
-              <div key={item.label} className="flex items-center gap-3.5">
+              <div key={item.label} className="flex min-w-0 items-center gap-3.5">
                 <MiniPieMeter
                   percent={item.percent}
                   color={isHigh ? '#B85D52' : '#4F6340'}
                 />
-                <div>
-                  <p className="text-sm font-medium text-ink-900">{item.label}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink-900" title={item.label}>
+                    {item.label}
+                  </p>
                   <p
                     className={cn(
                       'text-xs font-medium tabular-nums',
@@ -223,9 +231,9 @@ export function AttentionListCard({
         {rows.map((row) => (
           <div
             key={row.title}
-            className="flex items-center justify-between gap-4 rounded-lg bg-row px-4 py-3 transition-colors hover:bg-olive-50"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-row px-4 py-3 transition-colors hover:bg-olive-50 sm:flex-nowrap"
           >
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-ink-900">{row.title}</p>
               <p className="truncate text-xs text-ink-500">{row.subtitle}</p>
             </div>
