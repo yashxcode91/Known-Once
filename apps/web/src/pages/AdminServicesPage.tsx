@@ -29,6 +29,7 @@ import {
   fetchAdminServices,
   updateAdminService,
 } from '@/services/admin.service';
+import { invalidateCrossPortalQueries } from '@/services/staff.service';
 
 function CapacityBar({ percent }: { percent: number }) {
   const isHigh = percent >= 90;
@@ -74,11 +75,8 @@ export function AdminServicesPage() {
     queryFn: fetchAdminServices,
   });
 
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['admin-services'] });
-    await queryClient.invalidateQueries({ queryKey: ['student-directory'] });
-    await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
-    await queryClient.invalidateQueries({ queryKey: ['admin-reports'] });
+  const invalidate = () => {
+    invalidateCrossPortalQueries(queryClient);
   };
 
   const onCreate = async (event: FormEvent<HTMLFormElement>) => {
