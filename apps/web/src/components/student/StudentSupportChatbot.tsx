@@ -1,8 +1,21 @@
 import { useState } from 'react';
-import { MessageSquareHeart } from 'lucide-react';
+import { LayoutGrid, MessageSquareHeart, RotateCcw, X } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
+import { createWelcomeMessage, type ChatMessage } from './chatbotTopics';
 
 export function StudentSupportChatbot() {
+  const { user } = useAuth();
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || 'there';
+
   const [isOpen, setIsOpen] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage(firstName)]);
+
+  const handleReset = () => {
+    setMessages([createWelcomeMessage(firstName)]);
+    setShowGrid(false);
+  };
 
   if (!isOpen) {
     return (
@@ -21,6 +34,7 @@ export function StudentSupportChatbot() {
   return (
     <section
       aria-label="Known Once support assistant"
+      data-msg-count={messages.length}
       className="fixed right-4 bottom-4 z-50 flex h-[520px] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_18px_48px_rgba(34,37,32,0.20)] sm:right-5 sm:bottom-5 sm:w-[390px]"
     >
       <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-olive-800 via-olive-700 to-olive-600 px-3.5 py-3 text-white">
@@ -32,6 +46,39 @@ export function StudentSupportChatbot() {
             <p className="truncate text-sm font-semibold leading-tight">Known Once Assistant</p>
             <p className="truncate text-[11px] text-olive-100/85">Instant student support guide</p>
           </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setShowGrid((prev) => !prev)}
+            aria-expanded={showGrid}
+            title="Toggle 3×4 topics menu"
+            className={cn(
+              'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+              showGrid ? 'bg-white text-olive-800' : 'bg-white/15 text-white hover:bg-white/25',
+            )}
+          >
+            <LayoutGrid className="h-3 w-3" />
+            <span>3×4</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            aria-label="Reset conversation"
+            title="New chat"
+            className="rounded-lg p-1.5 text-olive-100 transition-colors hover:bg-white/20 hover:text-white cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close support assistant"
+            title="Minimize"
+            className="rounded-lg p-1.5 text-olive-100 transition-colors hover:bg-white/20 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>
