@@ -396,4 +396,103 @@ describe('Support Staff API & cross-portal sync', () => {
     expect((await admin.agent.get('/api/staff/dashboard')).status).toBe(200);
   });
 
+  it('links student requests and appointments live across Student, Support Staff, and Admin dashboards', async () => {
+    const student = await registerAndPromote('STUDENT', 'aria@university.edu');
+    const staff = await registerAndPromote('SUPPORT_STAFF', 'elena@university.edu');
+    const admin = await registerAndPromote('ADMIN', 'director@university.edu');
+
+    // 1. Admin creates a department
+    const deptRes = await admin.agent
+      .post('/api/admin/departments')
+      .set('X-CSRF-Token', admin.csrfToken)
+      .send({
+        name: 'Engineering',
+        code: 'ENG',
+        category: 'ACADEMIC',
+        leadName: 'Dr. Elena Brooks',
+        capacityPercent: 45,
+      });
+    expect(deptRes.status).toBe(201);
+
+    // 2. Student updates profile + raises a request + books an appointment
+    await student.agent
+      .put('/api/student/profile')
+      .set('X-CSRF-Token', student.csrfToken)
+      .send({ department: 'Engineering', yearOfStudy: 2 });
+
+    const reqRes = await student.agent
+      .post('/api/student/support-requests')
+      .set('X-CSRF-Token', student.csrfToken)
+      .send({
+        title: 'Midterm anxiety & mentoring',
+        description: 'Need guidance balancing lab deadlines and wellbeing support.',
+        category: 'MENTAL_WELLBEING',
+        urgency: 'HIGH',
+      });
+    expect(reqRes.status).toBe(201);
+    const requestId = reqRes.body.request.id as string;
+
+    const futureDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const apptRes = await student.agent
+      .post('/api/student/appointments')
+      .set('X-CSRF-Token', student.csrfToken)
+      .send({
+        serviceId: 'counselling-desk',
+        scheduledAt: futureDate,
+        mode: 'VIDEO',
+        notes: 'Prefer morning slot',
+      });
+    expect(apptRes.status).toBe(201);
+    const appointmentId = apptRes.body.appointment.id as string;
+
+    // 3. Support Staff dashboard reflects student request, appointment, department, and student roster
+    const staffDash = await staff.agent.get('/api/staff/dashboard');
+    expect(staffDash.status).toBe(200);
+    expect(staffDash.body.counts.openRequests).toBe(1);
+    expect(staffDash.body.counts.scheduledAppointments).toBe(1);
+    expect(staffDash.body.counts.departmentCount).toBe(1);
+    expect(staffDash.body.priorityQueue[0].id).toBe(requestId);
+    expect(staffDash.body.upcomingAppointments[0].id).toBe(appointmentId);
+
+    const staffStudents = await staff.agent.get('/api/staff/students');
+    expect(staffStudents.status).toBe(200);
+    expect(staffStudents.body.students[0].department).toBe('Engineering');
+    expect(staffStudents.body.students[0].openRequests).toBe(1);
+
+    // 4. Support Staff routes & resolves referral, and completes appointment with coordination note
+    const triageRes = await staff.agent
+      .put(`/api/staff/referrals/${requestId}`)
+      .set('X-CSRF-Token', staff.csrfToken)
+      .send({ status: 'RESOLVED', serviceId: 'counselling-desk' });
+    expect(triageRes.status).toBe(200);
+    expect(triageRes.body.referral.status).toBe('RESOLVED');
+    expect(triageRes.body.referral.serviceId).toBe('counselling-desk');
+    expect(triageRes.body.referral.resolvedAt).toBeTruthy();
+
+    const apptUpdateRes = await staff.agent
+      .put(`/api/staff/appointments/${appointmentId}`)
+      .set('X-CSRF-Token', staff.csrfToken)
+      .send({ status: 'COMPLETED', notes: 'Follow-up study plan shared with student.' });
+    expect(apptUpdateRes.status).toBe(200);
+    expect(apptUpdateRes.body.appointment.status).toBe('COMPLETED');
+    expect(apptUpdateRes.body.appointment.notes).toBe('Follow-up study plan shared with student.');
+
+    // 5. Verify Student Portal immediately reflects both updates
+    const studentReqs = await student.agent.get('/api/student/support-requests');
+    expect(studentReqs.body.requests[0].status).toBe('RESOLVED');
+    expect(studentReqs.body.requests[0].serviceName).toBe('Counselling desk');
+
+    const studentAppts = await student.agent.get('/api/student/appointments');
+    expect(studentAppts.body.appointments[0].status).toBe('COMPLETED');
+    expect(studentAppts.body.appointments[0].notes).toBe('Follow-up study plan shared with student.');
+
+    // 6. Verify Admin Referral Oversight & Reports reflect the same updates
+    const adminRefs = await admin.agent.get('/api/admin/referrals');
+    expect(adminRefs.body.referrals[0].status).toBe('RESOLVED');
+    expect(adminRefs.body.referrals[0].serviceId).toBe('counselling-desk');
+
+    const adminReports = await admin.agent.get('/api/admin/reports?days=30');
+    expect(adminReports.body.totals.resolvedRequests).toBe(1);
+    expect(adminReports.body.appointments.completed).toBe(1);
+  });
 });
