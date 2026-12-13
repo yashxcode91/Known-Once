@@ -194,30 +194,38 @@ export function StudentDashboardPage() {
                     <CardDescription>Verified student identity</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3 text-xs">
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Full name</span>
-                      <span className="font-medium text-ink-900">{user?.fullName}</span>
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Full name</span>
+                      <span className="min-w-0 truncate text-right font-medium text-ink-900" title={user?.fullName}>
+                        {user?.fullName}
+                      </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Email</span>
-                      <span className="font-medium text-ink-900">{user?.email}</span>
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Email</span>
+                      <span className="min-w-0 truncate text-right font-medium text-ink-900" title={user?.email}>
+                        {user?.email}
+                      </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Username</span>
-                      <span className="font-medium text-ink-900">{user?.username ?? 'Not set'}</span>
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Username</span>
+                      <span className="min-w-0 truncate text-right font-medium text-ink-900">
+                        {user?.username ?? 'Not set'}
+                      </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Department</span>
-                      <span className="font-medium text-ink-900">{profile.department ?? 'Not set'}</span>
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Department</span>
+                      <span className="min-w-0 truncate text-right font-medium text-ink-900">
+                        {profile.department ?? 'Not set'}
+                      </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Year of study</span>
-                      <span className="font-medium text-ink-900">
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Year of study</span>
+                      <span className="min-w-0 truncate text-right font-medium text-ink-900">
                         {profile.yearOfStudy ? `Year ${profile.yearOfStudy}` : 'Not set'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                      <span className="text-ink-500">Status</span>
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                      <span className="shrink-0 text-ink-500">Status</span>
                       <Badge variant="olive">{user?.isActive ? 'Active' : 'Inactive'}</Badge>
                     </div>
                     <ProfileProgress profile={profile} />
@@ -232,13 +240,14 @@ export function StudentDashboardPage() {
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <CardTitle>Upcoming appointments</CardTitle>
                       <CardDescription>Your next booked university service appointments</CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
+                      className="shrink-0"
                       onClick={() => navigate('/dashboard/student/appointments')}
                     >
                       View all
@@ -286,13 +295,14 @@ export function StudentDashboardPage() {
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <CardTitle>Recent support requests</CardTitle>
                       <CardDescription>Your latest requests and their status</CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
+                      className="shrink-0"
                       onClick={() => navigate('/dashboard/student/requests')}
                     >
                       View all
