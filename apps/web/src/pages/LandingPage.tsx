@@ -13,10 +13,25 @@ export function LandingPage() {
     <div className="min-h-screen bg-canvas text-ink-900">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/">
             <BrandMark />
           </Link>
+
+          <nav className="hidden items-center gap-6 text-xs font-medium text-ink-500 md:flex">
+            <a href="#portals" className="transition-colors hover:text-ink-900">
+              Support portals
+            </a>
+            <a href="#services" className="transition-colors hover:text-ink-900">
+              Campus services
+            </a>
+            <a href="#wellbeing" className="transition-colors hover:text-ink-900">
+              Privacy & care
+            </a>
+            <a href="#how-it-works" className="transition-colors hover:text-ink-900">
+              How it works
+            </a>
+          </nav>
 
           <nav className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             {isAuthenticated && user ? (
@@ -28,8 +43,13 @@ export function LandingPage() {
               </Link>
             ) : (
               <>
-                <Link to="/login">
+                <Link to="/staff/login" className="hidden sm:inline-flex">
                   <Button variant="ghost" size="sm">
+                    Staff portal
+                  </Button>
+                </Link>
+                <Link to="/login">
+                  <Button variant="outline" size="sm">
                     Sign in
                   </Button>
                 </Link>
