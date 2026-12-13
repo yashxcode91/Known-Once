@@ -60,9 +60,9 @@ export function StudentProfilePage() {
     try {
       await updateStudentProfile({
         fullName: fullName.trim(),
-        username: username.trim() ? username.trim().toLowerCase() : undefined,
-        studentIdentifier: studentIdentifier.trim() || undefined,
-        department: department.trim() || undefined,
+        username: username.trim() ? username.trim().toLowerCase() : null,
+        studentIdentifier: studentIdentifier.trim() || null,
+        department: department.trim() || null,
         yearOfStudy: yearOfStudy ? Number(yearOfStudy) : null,
       });
       await refreshUser();
@@ -193,38 +193,44 @@ export function StudentProfilePage() {
               <CardDescription>Verified student identity</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Full name</span>
-                <span className="font-medium text-ink-900">{user?.fullName}</span>
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Full name</span>
+                <span className="min-w-0 truncate text-right font-medium text-ink-900" title={user?.fullName}>
+                  {user?.fullName}
+                </span>
               </div>
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Email</span>
-                <span className="font-medium text-ink-900">{user?.email}</span>
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Email</span>
+                <span className="min-w-0 truncate text-right font-medium text-ink-900" title={user?.email}>
+                  {user?.email}
+                </span>
               </div>
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Username</span>
-                <span className="font-medium text-ink-900">{user?.username ?? 'Not set'}</span>
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Username</span>
+                <span className="min-w-0 truncate text-right font-medium text-ink-900">
+                  {user?.username ?? 'Not set'}
+                </span>
               </div>
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Department</span>
-                <span className="font-medium text-ink-900">
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Department</span>
+                <span className="min-w-0 truncate text-right font-medium text-ink-900">
                   {user?.studentProfile?.department ?? 'Not set'}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Year of study</span>
-                <span className="font-medium text-ink-900">
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Year of study</span>
+                <span className="min-w-0 truncate text-right font-medium text-ink-900">
                   {user?.studentProfile?.yearOfStudy ? `Year ${user.studentProfile.yearOfStudy}` : 'Not set'}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-b border-hairline py-1.5">
-                <span className="text-ink-500">Email verified</span>
+              <div className="flex items-center justify-between gap-3 border-b border-hairline py-1.5">
+                <span className="shrink-0 text-ink-500">Email verified</span>
                 <Badge variant={user?.emailVerified ? 'olive' : 'sand'}>
                   {user?.emailVerified ? 'Verified' : 'Not verified'}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between py-1.5">
-                <span className="text-ink-500">Status</span>
+              <div className="flex items-center justify-between gap-3 py-1.5">
+                <span className="shrink-0 text-ink-500">Status</span>
                 <Badge variant="olive">{user?.isActive ? 'Active' : 'Inactive'}</Badge>
               </div>
             </CardContent>
