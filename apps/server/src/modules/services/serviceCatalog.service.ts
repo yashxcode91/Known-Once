@@ -21,25 +21,44 @@ export interface DbSupportService {
   updatedAt: Date;
 }
 
+let seedingPromise: Promise<void> | null = null;
+
 /** Seed the database catalog from the shared defaults on first use (never overwrites edits). */
 export async function ensureServicesSeeded(): Promise<void> {
-  for (const [index, service] of SUPPORT_SERVICES.entries()) {
-    await prisma.supportService.upsert({
-      where: { slug: service.id },
-      update: {},
-      create: {
-        slug: service.id,
-        name: service.name,
-        category: service.category,
-        description: service.description,
-        location: service.location,
-        contact: service.contact,
-        capacityPercent: service.capacityPercent,
-        isActive: true,
-        sortOrder: index,
-      },
-    });
+  if (seedingPromise) {
+    return seedingPromise;
   }
+
+  seedingPromise = (async () => {
+    const existing = await prisma.supportService.findMany({ select: { slug: true } });
+    if (existing.length > 0) {
+      return;
+    }
+
+    await Promise.all(
+      SUPPORT_SERVICES.map((service, index) =>
+        prisma.supportService.upsert({
+          where: { slug: service.id },
+          update: {},
+          create: {
+            slug: service.id,
+            name: service.name,
+            category: service.category,
+            description: service.description,
+            location: service.location,
+            contact: service.contact,
+            capacityPercent: service.capacityPercent,
+            isActive: true,
+            sortOrder: index,
+          },
+        }),
+      ),
+    );
+  })().finally(() => {
+    seedingPromise = null;
+  });
+
+  return seedingPromise;
 }
 
 export function toStudentService(row: DbSupportService): SupportService {
@@ -95,41 +114,34 @@ export async function getActiveServiceBySlug(slug: string): Promise<DbSupportSer
     : null;
 }
 
-/** slug -> display name, across all services (including inactive) plus catalog fallbacks. */
-export async function getServiceNameMap(): Promise<Map<string, string>> {
+async function buildServiceFieldMap(
+  field: 'name' | 'category',
+): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   for (const service of SUPPORT_SERVICES) {
-    map.set(service.id, service.name);
+    map.set(service.id, service[field]);
   }
   try {
     await ensureServicesSeeded();
-    const rows = await prisma.supportService.findMany({
-      select: { slug: true, name: true },
-    });
+    const rows =
+      field === 'name'
+        ? await prisma.supportService.findMany({ select: { slug: true, name: true } })
+        : await prisma.supportService.findMany({ select: { slug: true, category: true } });
     for (const row of rows) {
-      map.set(row.slug, row.name);
+      const value = field === 'name' ? (row as { name: string }).name : (row as { category: string }).category;
+      map.set(row.slug, value);
     }
   } catch {
-    // Fall back to the shared catalog names if the table is unavailable.
+    // Fall back to the shared catalog values if the table is unavailable.
   }
   return map;
 }
 
+/** slug -> display name, across all services (including inactive) plus catalog fallbacks. */
+export async function getServiceNameMap(): Promise<Map<string, string>> {
+  return buildServiceFieldMap('name');
+}
+
 export async function getServiceCategoryMap(): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
-  for (const service of SUPPORT_SERVICES) {
-    map.set(service.id, service.category);
-  }
-  try {
-    await ensureServicesSeeded();
-    const rows = await prisma.supportService.findMany({
-      select: { slug: true, category: true },
-    });
-    for (const row of rows) {
-      map.set(row.slug, row.category);
-    }
-  } catch {
-    // Fall back to the shared catalog categories if the table is unavailable.
-  }
-  return map;
+  return buildServiceFieldMap('category');
 }
