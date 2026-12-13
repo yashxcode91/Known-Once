@@ -13,6 +13,10 @@ import protectedRoutes from './routes/protected.routes.js';
 export function createApp(): Express {
   const app = express();
 
+  if (env.trustProxy) {
+    app.set('trust proxy', 1);
+  }
+
   app.use(helmet());
   app.use(
     cors({
