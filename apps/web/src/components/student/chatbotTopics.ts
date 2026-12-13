@@ -180,3 +180,14 @@ export function createWelcomeMessage(firstName: string): ChatMessage {
     showQuickTopics: true,
   };
 }
+
+export function matchHardcodedTopic(input: string): ChatTopic | null {
+  const normalized = input.trim().toLowerCase();
+  if (!normalized) return null;
+  for (const topic of CHAT_TOPICS) {
+    if (topic.keywords.some((kw) => normalized.includes(kw))) {
+      return topic;
+    }
+  }
+  return null;
+}
