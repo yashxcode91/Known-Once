@@ -31,6 +31,7 @@ import {
   fetchAppointments,
   fetchStudentDirectory,
 } from '@/services/student.service';
+import { invalidateCrossPortalQueries } from '@/services/staff.service';
 
 export function StudentAppointmentsPage() {
   const navigate = useNavigate();
@@ -60,8 +61,7 @@ export function StudentAppointmentsPage() {
     onSuccess: async () => {
       setErrorMessage(null);
       setSuccessMessage('Appointment cancelled.');
-      await queryClient.invalidateQueries({ queryKey: ['student-appointments'] });
-      await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
+      await invalidateCrossPortalQueries(queryClient);
     },
     onError: (err) => {
       setSuccessMessage(null);
@@ -102,8 +102,7 @@ export function StudentAppointmentsPage() {
       setSuccessMessage('Appointment booked. You will find it in your upcoming appointments below.');
       setScheduledAtLocal('');
       setNotes('');
-      await queryClient.invalidateQueries({ queryKey: ['student-appointments'] });
-      await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
+      await invalidateCrossPortalQueries(queryClient);
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : 'Unable to book this appointment. Please try again.');
     }
