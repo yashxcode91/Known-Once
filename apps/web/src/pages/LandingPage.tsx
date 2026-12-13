@@ -468,10 +468,19 @@ export function LandingPage() {
             <span>Known Once · Tell it once. Supported throughout.</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
+            <Link to="/login" className="font-medium text-ink-700 hover:underline">
+              Student sign-in
+            </Link>
+            <Link to="/register" className="font-medium text-ink-700 hover:underline">
+              Register
+            </Link>
+            <Link to="/staff/login" className="font-medium text-olive-700 hover:underline">
+              Support staff sign-in
+            </Link>
             <Link to="/admin/login" className="font-medium text-olive-700 hover:underline">
               Administrator sign-in
             </Link>
-            <span>ServiceNow Student Wellbeing Challenge</span>
+            <span>University Student Wellbeing Platform</span>
           </div>
         </div>
       </footer>
