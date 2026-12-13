@@ -33,10 +33,12 @@ Common, reusable platform foundation for the **ServiceNow Student Wellbeing Chal
    pnpm db:generate
    ```
 
-4. **Run database migration**:
+4. **Apply schema & seed sample data**:
    ```bash
-   pnpm db:migrate
+   pnpm db:push
+   pnpm db:seed
    ```
+   This seeds default services, 5 departments, 1 administrator (`admin@knownonce.edu` / `Admin#1234`), 5 support staff accounts (`Staff#201`–`Staff#205`), 45 students (`Student#101`–`Student#145`), 50 referrals, and 30 appointments.
 
 5. **Start development servers** (API on `:4000`, Web on `:5173`):
    ```bash
@@ -50,3 +52,5 @@ Common, reusable platform foundation for the **ServiceNow Student Wellbeing Chal
 - `pnpm test` — Run backend Vitest + Supertest suite
 - `pnpm db:generate` — Generate Prisma Client
 - `pnpm db:migrate` — Run Prisma migrations
+- `pnpm db:push` — Sync Prisma schema to PostgreSQL
+- `pnpm db:seed` — Seed demo accounts, departments, services, referrals, and appointments
