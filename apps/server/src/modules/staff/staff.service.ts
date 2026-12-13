@@ -171,3 +171,11 @@ export async function getStaffDashboardOverview(userId: string): Promise<StaffDa
   };
 }
 
+export async function listStaffReferrals() {
+  return listReferrals();
+}
+
+export async function updateStaffReferral(id: string, input: UpdateReferralInput) {
+  return updateReferral(id, input);
+}
+
