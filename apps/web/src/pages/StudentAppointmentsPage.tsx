@@ -25,7 +25,12 @@ import {
 } from '@/components/student/StudentFormControls';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ApiError } from '@/lib/api';
-import { cancelAppointment, createAppointment, fetchAppointments } from '@/services/student.service';
+import {
+  cancelAppointment,
+  createAppointment,
+  fetchAppointments,
+  fetchStudentDirectory,
+} from '@/services/student.service';
 
 export function StudentAppointmentsPage() {
   const navigate = useNavigate();
@@ -43,6 +48,12 @@ export function StudentAppointmentsPage() {
     queryKey: ['student-appointments'],
     queryFn: fetchAppointments,
   });
+
+  const directoryQuery = useQuery({
+    queryKey: ['student-directory'],
+    queryFn: fetchStudentDirectory,
+  });
+  const services = directoryQuery.data ?? SUPPORT_SERVICES;
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelAppointment(id),
@@ -147,7 +158,7 @@ export function StudentAppointmentsPage() {
                       onChange={(event) => setServiceId(event.target.value)}
                     >
                       <option value="">Choose a service…</option>
-                      {SUPPORT_SERVICES.map((service) => (
+                      {services.map((service) => (
                         <option key={service.id} value={service.id}>
                           {service.name}
                         </option>
@@ -291,7 +302,7 @@ export function StudentAppointmentsPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="shrink-0"
+                          className="shrink-0 self-start sm:self-auto"
                           disabled={cancelMutation.isPending}
                           onClick={() => cancelMutation.mutate(appointment.id)}
                         >
