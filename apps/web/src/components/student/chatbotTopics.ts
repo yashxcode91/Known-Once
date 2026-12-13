@@ -81,4 +81,26 @@ export const CHAT_TOPICS: ChatTopic[] = [
     keywords: ['deadline', 'extension', 'late', 'missed', 'coursework', 'assignment', 'mitigating', 'fail'],
     icon: GraduationCap,
   },
+  {
+    id: 'mentoring',
+    label: 'Study mentoring',
+    question: 'Where can I find academic or peer mentoring?',
+    answer:
+      'Both Peer guidance and Academic mentoring offer 1-to-1 study planning and coursework support. You can check availability in the support directory.',
+    actionLabel: 'Open directory',
+    actionTo: '/dashboard/student/directory',
+    keywords: ['mentor', 'study', 'peer', 'tutor', 'writing'],
+    icon: BookOpen,
+  },
+  {
+    id: 'accessibility',
+    label: 'Exam support',
+    question: 'Hi, I have a concern about exam adjustments or accessibility.',
+    answer:
+      'Our Disability & access team arranges extra exam time, quiet rooms, and assistive technology across your modules without making you repeat your story.',
+    actionLabel: 'Book Disability & access',
+    actionTo: '/dashboard/student/appointments?service=disability-access',
+    keywords: ['exam', 'adjust', 'disab', 'access', 'extra time', 'assistive', 'neuro'],
+    icon: Accessibility,
+  },
 ];
