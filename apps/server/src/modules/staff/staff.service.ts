@@ -64,3 +64,110 @@ function toStaffAppointment(row: AppointmentWithStudent): StaffAppointment {
   };
 }
 
+export async function getStaffDashboardOverview(userId: string): Promise<StaffDashboardOverview> {
+  const [staffUser, referrals, allServices, deptResponse, appointments, totalStudents] =
+    await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        include: { department: true },
+      }),
+      listReferrals(),
+      listAdminServices(),
+      listDepartments(),
+      prisma.appointment.findMany({
+        include: { user: { include: { studentProfile: true } } },
+        orderBy: { scheduledAt: 'asc' },
+        take: 200,
+      }),
+      prisma.user.count({ where: { role: 'STUDENT' } }),
+    ]);
+
+  if (!staffUser) {
+    throw new NotFoundError('Staff user account not found', 'USER_NOT_FOUND');
+  }
+
+  const activeReferrals = referrals.filter((r) => r.status === 'OPEN' || r.status === 'IN_REVIEW');
+  const openRequests = referrals.filter((r) => r.status === 'OPEN').length;
+  const inReviewRequests = referrals.filter((r) => r.status === 'IN_REVIEW').length;
+  const resolvedRequests = referrals.filter((r) => r.status === 'RESOLVED').length;
+  const urgentOrHighRequests = activeReferrals.filter(
+    (r) => r.urgency === 'URGENT' || r.urgency === 'HIGH',
+  ).length;
+  const unassignedRequests = activeReferrals.filter((r) => !r.serviceId).length;
+  const overdueRequests = activeReferrals.filter((r) => r.isOverdue).length;
+
+  const activeCirclePairs = new Set<string>();
+  for (const r of activeReferrals) {
+    activeCirclePairs.add(`${r.student.id}:${r.serviceId ?? r.category}`);
+  }
+
+  const scheduledAppointmentsList = appointments.filter((a) => a.status === 'SCHEDULED');
+  const completedAppointments = appointments.filter((a) => a.status === 'COMPLETED').length;
+
+  const categoryCounts = new Map<SupportRequestCategory, number>();
+  for (const cat of SUPPORT_REQUEST_CATEGORIES) {
+    categoryCounts.set(cat, 0);
+  }
+  for (const r of activeReferrals) {
+    categoryCounts.set(r.category, (categoryCounts.get(r.category) ?? 0) + 1);
+  }
+
+  const activeTotal = activeReferrals.length;
+  const byCategory: StaffCategoryBreakdown[] = SUPPORT_REQUEST_CATEGORIES.map((key) => {
+    const count = categoryCounts.get(key) ?? 0;
+    return {
+      key,
+      label: CATEGORY_LABELS[key],
+      count,
+      percent: activeTotal > 0 ? Math.round((count / activeTotal) * 1000) / 10 : 0,
+    };
+  }).filter((item) => item.count > 0);
+
+  const urgencyWeight = (urgency: string) =>
+    urgency === 'URGENT' ? 4 : urgency === 'HIGH' ? 3 : urgency === 'NORMAL' ? 2 : 1;
+
+  const priorityQueue = [...activeReferrals]
+    .sort((a, b) => {
+      if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+      const diff = urgencyWeight(b.urgency) - urgencyWeight(a.urgency);
+      if (diff !== 0) return diff;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    })
+    .slice(0, 8);
+
+  const now = Date.now();
+  const upcomingAppointments = scheduledAppointmentsList
+    .filter((a) => a.scheduledAt.getTime() >= now - 24 * 60 * 60 * 1000)
+    .slice(0, 8)
+    .map(toStaffAppointment);
+
+  return {
+    staffMember: {
+      id: staffUser.id,
+      fullName: staffUser.fullName,
+      email: staffUser.email,
+      role: staffUser.role as StaffDashboardOverview['staffMember']['role'],
+      departmentId: staffUser.departmentId,
+      departmentName: staffUser.department?.name ?? null,
+    },
+    counts: {
+      activeSupportCircles: activeCirclePairs.size,
+      openRequests,
+      inReviewRequests,
+      resolvedRequests,
+      urgentOrHighRequests,
+      unassignedRequests,
+      overdueRequests,
+      scheduledAppointments: scheduledAppointmentsList.length,
+      completedAppointments,
+      totalStudents,
+      departmentCount: deptResponse.departments.filter((d) => d.isActive).length,
+    },
+    byCategory,
+    services: allServices.filter((s) => s.isActive),
+    departments: deptResponse.departments,
+    priorityQueue,
+    upcomingAppointments,
+  };
+}
+
