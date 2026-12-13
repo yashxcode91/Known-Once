@@ -6,13 +6,16 @@ import {
 } from '../constants/studentCatalog.js';
 
 const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .or(z.literal('').transform(() => undefined))
-    .or(z.null().transform(() => undefined));
+  z.preprocess(
+    (v) => (v === null || (typeof v === 'string' && v.trim() === '') ? undefined : v),
+    z.string().trim().max(max).optional(),
+  );
+
+const clearableText = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string().trim().max(max).nullable().optional(),
+  );
 
 export const createDepartmentSchema = z.object({
   name: z.string().trim().min(2, 'Department name must be at least 2 characters').max(100),
@@ -42,9 +45,9 @@ export const updateDepartmentSchema = z.object({
     .regex(/^[A-Z0-9-]+$/, 'Code may only contain letters, numbers, and hyphens')
     .optional(),
   category: z.enum(SUPPORT_REQUEST_CATEGORIES).optional().or(z.null()),
-  description: optionalText(500),
-  location: optionalText(150),
-  leadName: optionalText(100),
+  description: clearableText(500),
+  location: clearableText(150),
+  leadName: clearableText(100),
   capacityPercent: z.number().int().min(0).max(100).optional(),
   isActive: z.boolean().optional(),
 });
@@ -54,13 +57,10 @@ export type UpdateDepartmentInput = z.infer<typeof updateDepartmentSchema>;
 
 export const updateReferralStatusSchema = z.object({
   status: z.enum(SUPPORT_REQUEST_STATUSES).optional(),
-  serviceId: z
-    .string()
-    .trim()
-    .max(80)
-    .optional()
-    .or(z.literal('').transform(() => undefined))
-    .or(z.null()),
+  serviceId: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string().trim().max(80).nullable().optional(),
+  ),
 });
 
 export type UpdateReferralInput = z.infer<typeof updateReferralStatusSchema>;
