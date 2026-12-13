@@ -73,6 +73,66 @@ const DEPARTMENTS: DepartmentSeed[] = [
     leadEmail: 'hannah.gallagher@knownonce.edu',
     capacityPercent: 48,
   },
+  {
+    name: 'Arts & Humanities',
+    code: 'ART',
+    category: 'MENTAL_WELLBEING',
+    description: 'Studio balance mentoring, pastoral check-ins, and creative workload support.',
+    location: 'Old Quadrangle, Room 112',
+    leadName: 'Dr. Maya Lin',
+    leadEmail: 'maya.lin@knownonce.edu',
+    capacityPercent: 61,
+  },
+  {
+    name: 'Social Sciences',
+    code: 'SOC',
+    category: 'OTHER',
+    description: 'Research fieldwork wellbeing, community inclusion, and advisor check-ins.',
+    location: 'Babbage Hall, Level 3',
+    leadName: 'Prof. Liam Carter',
+    leadEmail: 'liam.carter@knownonce.edu',
+    capacityPercent: 54,
+  },
+  {
+    name: 'Natural Sciences',
+    code: 'SCI',
+    category: 'ACADEMIC',
+    description: 'Laboratory timetable adjustments, tutor liaison, and exam resilience mentoring.',
+    location: 'Faraday Lab, Suite 208',
+    leadName: 'Dr. Kavita Nair',
+    leadEmail: 'kavita.nair@knownonce.edu',
+    capacityPercent: 67,
+  },
+  {
+    name: 'Education & Teaching',
+    code: 'EDU',
+    category: 'ACADEMIC',
+    description: 'School placement wellbeing, mentoring check-ins, and bursary signposting.',
+    location: 'Pestalozzi Wing, Room 105',
+    leadName: 'Sarah Thornton',
+    leadEmail: 'sarah.thornton@knownonce.edu',
+    capacityPercent: 52,
+  },
+  {
+    name: 'Architecture & Design',
+    code: 'ARC',
+    category: 'ACCESSIBILITY',
+    description: 'Critique stress guidance, studio ergonomics, and accessibility accommodations.',
+    location: 'Studio Annex, Floor 2',
+    leadName: 'Mateo Alvarez',
+    leadEmail: 'mateo.alvarez@knownonce.edu',
+    capacityPercent: 69,
+  },
+  {
+    name: 'Psychology & Neuroscience',
+    code: 'PSY',
+    category: 'MENTAL_WELLBEING',
+    description: 'Peer-assisted study care, counselling referrals, and assessment wellbeing.',
+    location: 'Pavlov Building, Level 1',
+    leadName: 'Dr. Nisha Patel',
+    leadEmail: 'nisha.patel@knownonce.edu',
+    capacityPercent: 76,
+  },
 ];
 
 const STAFF_SEEDS = [
@@ -112,6 +172,49 @@ const EXTRA_DEPT_STUDENTS = [
   { fullName: 'Suhana Parekh', email: 'suhana.parekh.44@student.knownonce.edu', username: 'suhana.parekh.44', password: 'Student#144', studentIdentifier: 'STU-2026-144', department: 'Medicine & Health', yearOfStudy: 4 },
   { fullName: 'Kabir Sethi', email: 'kabir.sethi.45@student.knownonce.edu', username: 'kabir.sethi.45', password: 'Student#145', studentIdentifier: 'STU-2026-145', department: 'Law', yearOfStudy: 2 },
 ];
+
+const NEW_6_DEPT_STUDENT_NAMES: Array<{ department: string; names: string[] }> = [
+  {
+    department: 'Arts & Humanities',
+    names: ['Ira Kulkarni', 'Samir Bhatt', 'Myra Chopra', 'Nakul Joshi', 'Tanya Seth', 'Yashika Bose', 'Rishi Oberoi', 'Chahat Verma'],
+  },
+  {
+    department: 'Social Sciences',
+    names: ['Eshan Malhotra', 'Palak Tandon', 'Raghav Dua', 'Komal Sood', 'Dhruv Puri', 'Srishti Vyas', 'Arnav Kohli', 'Mahi Rawat'],
+  },
+  {
+    department: 'Natural Sciences',
+    names: ['Pratham Grover', 'Anvi Gill', 'Siddhi Deshpande', 'Vedant Dixit', 'Jhanvi Mahajan', 'Aarush Bhardwaj', 'Kiara Saxena', 'Harshit Bedi'],
+  },
+  {
+    department: 'Education & Teaching',
+    names: ['Lavanya Rane', 'Tejas Salvi', 'Rhea Goswami', 'Advait Shinde', 'Niharika Parikh', 'Shaurya Goel', 'Trisha Datta', 'Parth Kukreja'],
+  },
+  {
+    department: 'Architecture & Design',
+    names: ['Ayaan Qureshi', 'Sanvi Lamba', 'Kunal Phadke', 'Mahika Soni', 'Devrat Chauhan', 'Alisha Talwar', 'Ojas Kamat', 'Vaishnavi Pillai'],
+  },
+  {
+    department: 'Psychology & Neuroscience',
+    names: ['Samarth Shetty', 'Ishani Sen', 'Pranjal Nayak', 'Vanya Kothari', 'Utkarsh Mishra', 'Adwita Hegde', 'Naman Mathur', 'Kriti Bhaskar'],
+  },
+];
+
+const EXTRA_6_DEPT_STUDENTS = NEW_6_DEPT_STUDENT_NAMES.flatMap((group, deptIdx) =>
+  group.names.map((fullName, memberIdx) => {
+    const num = 146 + deptIdx * 8 + memberIdx;
+    const slug = fullName.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.+|\.+$/g, '');
+    return {
+      fullName,
+      email: `${slug}.${num}@student.knownonce.edu`,
+      username: `${slug}.${num}`.slice(0, 30),
+      password: `Student#${num}`,
+      studentIdentifier: `STU-2026-${num}`,
+      department: group.department,
+      yearOfStudy: ((deptIdx + memberIdx) % 4) + 1,
+    };
+  }),
+);
 
 const REFERRAL_TEMPLATES: { category: SupportRequestCategory; title: string; description: string }[] = [
   { category: 'MENTAL_WELLBEING', title: 'Managing pre-exam anxiety and sleep routine', description: 'Looking for practical coping strategies and a short counsellor check-in ahead of finals.' },
@@ -295,6 +398,7 @@ async function main() {
       };
     }),
     ...EXTRA_DEPT_STUDENTS,
+    ...EXTRA_6_DEPT_STUDENTS,
   ];
 
   const studentIds: string[] = [];
