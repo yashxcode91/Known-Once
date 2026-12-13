@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
-import { createWelcomeMessage, type ChatMessage } from './chatbotTopics';
+import { CHAT_TOPICS, createWelcomeMessage, type ChatMessage, type ChatTopic } from './chatbotTopics';
 
 export function StudentSupportChatbot() {
   const { user } = useAuth();
@@ -13,6 +13,23 @@ export function StudentSupportChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage(firstName)]);
+
+  const appendTopicReply = (userText: string, topic: ChatTopic) => {
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setShowGrid(false);
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${stamp}`, sender: 'user', text: userText },
+      {
+        id: `b-${stamp}`,
+        sender: 'bot',
+        text: topic.answer,
+        actionLabel: topic.actionLabel,
+        actionTo: topic.actionTo,
+        urgent: topic.urgent,
+      },
+    ]);
+  };
 
   const handleReset = () => {
     setMessages([createWelcomeMessage(firstName)]);
@@ -115,6 +132,37 @@ export function StudentSupportChatbot() {
                   </button>
                 )}
               </div>
+
+              {msg.showQuickTopics && (
+                <div className="w-full pt-0.5">
+                  <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Quick support topics">
+                    {CHAT_TOPICS.map((topic) => {
+                      const Icon = topic.icon;
+                      return (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          onClick={() => appendTopicReply(topic.question, topic)}
+                          className={cn(
+                            'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer',
+                            topic.urgent
+                              ? 'border-terracotta-500/30 bg-terracotta-50 text-terracotta-600 hover:bg-terracotta-500/10'
+                              : 'border-hairline bg-white text-ink-800 hover:border-olive-300 hover:bg-olive-50',
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              'h-3 w-3 shrink-0',
+                              topic.urgent ? 'text-terracotta-600' : 'text-olive-700',
+                            )}
+                          />
+                          <span className="truncate">{topic.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
