@@ -62,65 +62,76 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-16 pb-14 sm:pt-20 sm:pb-16">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
+      {/* Full-Screen Hero */}
+      <section className="border-b border-hairline bg-surface/60">
+        <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col justify-center px-4 py-14 sm:px-6 sm:py-20">
+          <div className="max-w-4xl">
             <Badge variant="olive" className="mb-5">
-              ServiceNow Student Wellbeing Challenge · Phase 1
+              University Student Wellbeing Platform
             </Badge>
-            <h1 className="text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl leading-[1.12]">
-              Coordinated, human-centered support for every student.
+            <h1 className="text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:text-6xl leading-[1.08]">
+              Tell it once. Supported throughout.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-500">
-              Known Once unites institutional support teams and student self-service on a single,
-              calm, security-first platform—ready to extend into joined-up case management or guided
-              support discovery.
+            <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-700">
+              University life can bring unexpected moments—academic pressure, homesickness,
+              financial worry, health changes, or difficulty settling in. Known Once brings campus
+              counselling, academic mentoring, financial hardship advice, accessibility plans, and
+              housing support together into one calm, connected place.
             </p>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-500">
+              Instead of repeating sensitive details to five different offices, you share what
+              matters once, decide what stays private or anonymous, and move smoothly between the
+              support teams who are here to help you thrive.
+            </p>
+
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register">
-                <Button size="lg">
-                  Create student account
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/login">
-                <Button variant="outline" size="lg">
-                  Sign in to portal
-                </Button>
-              </Link>
+              {isAuthenticated && user ? (
+                <Link to={getDashboardPathForRole(user.role)}>
+                  <Button size="lg">
+                    Continue to your workspace
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/register">
+                    <Button size="lg">
+                      Create student account
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <a href="#services">
+                    <Button variant="outline" size="lg">
+                      Explore campus services
+                    </Button>
+                  </a>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Editorial Preview Card matching dashboard aesthetic */}
-          <div className="lg:col-span-5">
-            <Card className="p-5">
-              <div className="flex items-center justify-between border-b border-hairline pb-3">
-                <div>
-                  <p className="text-xs font-medium text-ink-500">Platform overview</p>
-                  <p className="text-sm font-semibold text-ink-900">University support readiness</p>
-                </div>
-                <Badge variant="olive">Phase 1 Active</Badge>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-row p-3.5">
-                  <p className="text-[11px] text-ink-500">Auth cookies</p>
-                  <p className="mt-1 text-xl font-semibold text-olive-600">HttpOnly</p>
-                </div>
-                <div className="rounded-lg bg-row p-3.5">
-                  <p className="text-[11px] text-ink-500">CSRF guard</p>
-                  <p className="mt-1 text-xl font-semibold text-olive-600">Enforced</p>
-                </div>
-                <div className="rounded-lg bg-row p-3.5">
-                  <p className="text-[11px] text-ink-500">Role policies</p>
-                  <p className="mt-1 text-xl font-semibold text-ink-900">3 active</p>
-                </div>
-                <div className="rounded-lg bg-row p-3.5">
-                  <p className="text-[11px] text-ink-500">Track lock-in</p>
-                  <p className="mt-1 text-xl font-semibold text-terracotta-600">Flexible</p>
-                </div>
-              </div>
-            </Card>
+          <div className="mt-12 grid gap-4 border-t border-hairline pt-8 sm:grid-cols-3">
+            <div className="rounded-xl bg-row/80 p-5">
+              <p className="text-xs font-semibold text-olive-700">Emotional & Mental Wellbeing</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
+                Confidential one-to-one counselling, peer guidance, and early check-ins whenever life
+                at university feels overwhelming.
+              </p>
+            </div>
+            <div className="rounded-xl bg-row/80 p-5">
+              <p className="text-xs font-semibold text-olive-700">Academic & Access Support</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
+                Study mentoring, deadline adjustments, and personalised accessibility plans aligned
+                quietly across your faculty.
+              </p>
+            </div>
+            <div className="rounded-xl bg-row/80 p-5">
+              <p className="text-xs font-semibold text-olive-700">Practical & Everyday Help</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
+                Dedicated guidance for emergency hardship grants, student budgeting, tenancy questions,
+                and campus accommodation.
+              </p>
+            </div>
           </div>
         </div>
       </section>
