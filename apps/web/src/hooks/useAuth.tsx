@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ROLES, type LoginInput, type RegisterInput, type Role, type SafeUser } from '@student-wellbeing/shared';
 import {
   fetchCurrentUser,
@@ -39,6 +40,7 @@ export function getDashboardPathForRole(role: Role): string {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<SafeUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -72,20 +74,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (input: LoginInput) => {
-    const loggedInUser = await loginRequest(input);
-    setUser(loggedInUser);
-    return loggedInUser;
-  }, []);
+  const login = useCallback(
+    async (input: LoginInput) => {
+      const loggedInUser = await loginRequest(input);
+      // Drop any cached queries from a prior session on this tab before exposing the new user.
+      queryClient.clear();
+      setUser(loggedInUser);
+      return loggedInUser;
+    },
+    [queryClient],
+  );
 
   const register = useCallback(async (input: RegisterInput) => {
     return registerRequest(input);
   }, []);
 
   const logout = useCallback(async () => {
-    await logoutRequest();
-    setUser(null);
-  }, []);
+    try {
+      await logoutRequest();
+    } finally {
+      queryClient.clear();
+      setUser(null);
+    }
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider
