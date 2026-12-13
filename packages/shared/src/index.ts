@@ -6,4 +6,5 @@ export * from './schemas/staff.js';
 export * from './schemas/student.js';
 export * from './types/admin.js';
 export * from './types/auth.js';
+export * from './types/staff.js';
 export * from './types/student.js';
