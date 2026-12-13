@@ -252,10 +252,18 @@ async function resolveOAuthUser(
         },
       });
 
+      const userUpdates: { avatarUrl?: string; emailVerified?: boolean } = {};
       if (!existingUserByEmail.avatarUrl && profile.avatarUrl) {
+        userUpdates.avatarUrl = profile.avatarUrl;
+      }
+      if (!existingUserByEmail.emailVerified) {
+        userUpdates.emailVerified = true;
+      }
+
+      if (Object.keys(userUpdates).length > 0) {
         return tx.user.update({
           where: { id: existingUserByEmail.id },
-          data: { avatarUrl: profile.avatarUrl },
+          data: userUpdates,
           include: { studentProfile: true },
         });
       }
