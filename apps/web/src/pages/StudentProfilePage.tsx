@@ -21,6 +21,7 @@ const DEPARTMENTS = [
   'Education & Teaching',
   'Architecture & Design',
   'Psychology & Neuroscience',
+  'Environmental & Earth Sciences',
   'Law',
   'Other',
 ];

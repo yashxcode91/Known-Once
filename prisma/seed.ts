@@ -133,6 +133,16 @@ const DEPARTMENTS: DepartmentSeed[] = [
     leadEmail: 'nisha.patel@knownonce.edu',
     capacityPercent: 76,
   },
+  {
+    name: 'Environmental & Earth Sciences',
+    code: 'ENV',
+    category: 'HOUSING',
+    description: 'Field-trip wellbeing planning, bursary advice, and student living support.',
+    location: 'Darwin Quadrangle, Suite 118',
+    leadName: 'Dr. Owen Fletcher',
+    leadEmail: 'owen.fletcher@knownonce.edu',
+    capacityPercent: 57,
+  },
 ];
 
 const STAFF_SEEDS = [
@@ -197,6 +207,10 @@ const NEW_6_DEPT_STUDENT_NAMES: Array<{ department: string; names: string[] }> =
   {
     department: 'Psychology & Neuroscience',
     names: ['Samarth Shetty', 'Ishani Sen', 'Pranjal Nayak', 'Vanya Kothari', 'Utkarsh Mishra', 'Adwita Hegde', 'Naman Mathur', 'Kriti Bhaskar'],
+  },
+  {
+    department: 'Environmental & Earth Sciences',
+    names: ['Mihir Gokhale', 'Tarini Rao', 'Zubin Tata', 'Charvi Bansal', 'Rehan Siddiqui', 'Apeksha Nair', 'Soham Patwardhan', 'Gauri Kulkarni'],
   },
 ];
 

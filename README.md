@@ -28,7 +28,7 @@ University support is frequently fragmented across counselling, academic mentori
 **Known Once** connects students, faculty support staff, and university service directors in one privacy-first application backed by a single relational PostgreSQL database:
 
 - **Students** discover support via a `3×4` Quick Support Assistant and self-help guides, submit requests (including anonymous reporting), book In-Person / Video / Phone check-ins, and manage their profile.
-- **Support Staff** triage incoming referrals from a shared priority queue, route requests across 6 support desks, record session coordination notes on check-ins, and collaborate across 11 academic faculties.
+- **Support Staff** triage incoming referrals from a shared priority queue, route requests across 6 support desks, record session coordination notes on check-ins, and collaborate across 12 academic faculties.
 - **University Administrators** oversee overdue (`>7 days`) referrals, service capacity pressure, department metrics, user RBAC governance, and 7/30/90-day resolution outcomes with CSV/JSON exports.
 
 ---
@@ -136,7 +136,7 @@ student-wellbeing/
 │
 ├── prisma/
 │   ├── schema.prisma                       # 7 relational models + Role/Status enums
-│   └── seed.ts                             # 93 seeded students, 5 staff, 1 admin, 11 depts, 6 services, 50 referrals, 30 appts
+│   └── seed.ts                             # 101 seeded students, 5 staff, 1 admin, 12 depts, 6 services, 50 referrals, 30 appts
 │
 ├── docs/
 │   ├── Known-Once-Presentation.pptx        # Editable 6-slide presentation with flowcharts
@@ -261,7 +261,7 @@ All routes except `/api/health`, `GET /api/auth/csrf`, and `/api/auth/google*` r
    pnpm db:push
    pnpm db:seed
    ```
-   Seeds **6 default support services**, **11 academic departments** (`CS`, `ENG`, `BUS`, `MED`, `LAW`, `ART`, `SOC`, `SCI`, `EDU`, `ARC`, `PSY`), **1 administrator**, **5 faculty support staff accounts**, **93 student accounts** (at least 8 students linked across each new faculty), **50 referrals** (covering `OPEN`, `IN_REVIEW`, `RESOLVED`, `CANCELLED`, plus overdue `>7d` items), and **30 appointments**.
+   Seeds **6 default support services**, **12 academic departments** (`CS`, `ENG`, `BUS`, `MED`, `LAW`, `ART`, `SOC`, `SCI`, `EDU`, `ARC`, `PSY`, `ENV`), **1 administrator**, **5 faculty support staff accounts**, **101 student accounts** (at least 8 students linked across each new faculty), **50 referrals** (covering `OPEN`, `IN_REVIEW`, `RESOLVED`, `CANCELLED`, plus overdue `>7d` items), and **30 appointments**.
 
 5. **Run development servers** (Web on `http://localhost:5173`, API on `http://localhost:4000`):
    ```bash
@@ -280,7 +280,7 @@ Full credentials are documented in [Known-Once-User-Credentials.pdf](file:///Use
 | **Support Staff** | `http://localhost:5173/staff/login` | `elena.brooks@knownonce.edu` | `Staff#201` |
 | **Administrator** | `http://localhost:5173/admin/login` | `admin@knownonce.edu` | `Admin#1234` |
 
-*(Support staff accounts `Staff#201`–`Staff#205` correspond to faculty leads; student accounts `Student#101`–`Student#193` span all 11 academic departments.)*
+*(Support staff accounts `Staff#201`–`Staff#205` correspond to faculty leads; student accounts `Student#101`–`Student#201` span all 12 academic departments.)*
 
 ---
 
