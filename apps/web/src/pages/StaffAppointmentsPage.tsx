@@ -172,7 +172,144 @@ export function StaffAppointmentsPage() {
           </Card>
         )}
 
+        {filtered.length > 0 && (
+          <div className="space-y-3">
+            {filtered.map((appt) => (
+              <StaffAppointmentCard
+                key={appt.id}
+                appointment={appt}
+                onUpdated={(msg) => {
+                  setErrorMessage(null);
+                  setSuccessMessage(msg);
+                  invalidateCrossPortalQueries(queryClient);
+                }}
+                onError={(msg) => {
+                  setSuccessMessage(null);
+                  setErrorMessage(msg);
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </DashboardLayout>
+  );
+}
+
+function StaffAppointmentCard({
+  appointment,
+  onUpdated,
+  onError,
+}: {
+  appointment: StaffAppointment;
+  onUpdated: (msg: string) => void;
+  onError: (msg: string) => void;
+}) {
+  const [status, setStatus] = useState<AppointmentStatus>(appointment.status);
+  const [notes, setNotes] = useState<string>(appointment.notes ?? '');
+
+  useEffect(() => {
+    setStatus(appointment.status);
+    setNotes(appointment.notes ?? '');
+  }, [appointment.status, appointment.notes]);
+
+  const updateMutation = useMutation({
+    mutationFn: (payload: { status?: AppointmentStatus; notes?: string | null }) =>
+      updateStaffAppointment(appointment.id, payload),
+    onSuccess: (updated) => {
+      onUpdated(
+        `Saved ${updated.serviceName} check-in for ${updated.student.fullName} (${APPOINTMENT_STATUS_LABELS[updated.status]}).`,
+      );
+    },
+    onError: (err) => {
+      onError(err instanceof ApiError ? err.message : 'Unable to update appointment.');
+    },
+  });
+
+  const normalizedNotes = notes.trim() === '' ? null : notes.trim();
+  const dirty = status !== appointment.status || normalizedNotes !== (appointment.notes ?? null);
+
+  return (
+    <Card>
+      <CardContent className="space-y-3 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <AppointmentDateBlock iso={appointment.scheduledAt} />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-semibold text-ink-900">{appointment.serviceName}</p>
+                <Badge variant={statusVariant(appointment.status)}>
+                  {APPOINTMENT_STATUS_LABELS[appointment.status]}
+                </Badge>
+                <Badge variant="neutral">{APPOINTMENT_MODE_LABELS[appointment.mode]}</Badge>
+              </div>
+              <p className="text-xs text-ink-500">
+                <span className="font-medium text-ink-700">{appointment.student.fullName}</span> ·{' '}
+                {appointment.student.email}
+                {appointment.student.department ? ` · ${appointment.student.department}` : ''}
+              </p>
+              <p className="text-xs text-ink-700">
+                {formatAppointmentDateTime(appointment.scheduledAt)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {appointment.status === 'SCHEDULED' && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={updateMutation.isPending}
+                  onClick={() => updateMutation.mutate({ status: 'COMPLETED' })}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Mark completed
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={updateMutation.isPending}
+                  onClick={() => updateMutation.mutate({ status: 'CANCELLED' })}
+                >
+                  <XCircle className="h-3.5 w-3.5" />
+                  Cancel
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-3 border-t border-hairline pt-3 sm:grid-cols-[170px_1fr_auto] sm:items-start">
+          <Select
+            value={status}
+            onChange={(e) => setStatus(e.target.value as AppointmentStatus)}
+            aria-label={`Status for ${appointment.student.fullName}`}
+          >
+            {APPOINTMENT_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {APPOINTMENT_STATUS_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+
+          <Textarea
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Add pre-session preparation or follow-up coordination note…"
+            aria-label={`Notes for ${appointment.student.fullName}`}
+          />
+
+          <Button
+            size="sm"
+            disabled={!dirty || updateMutation.isPending}
+            onClick={() => updateMutation.mutate({ status, notes: normalizedNotes })}
+          >
+            {updateMutation.isPending ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
