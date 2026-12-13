@@ -59,4 +59,26 @@ export const CHAT_TOPICS: ChatTopic[] = [
     keywords: ['counsel', 'therap', 'talk', 'session', 'book', 'appointment'],
     icon: CalendarPlus,
   },
+  {
+    id: 'track',
+    label: 'Track request',
+    question: 'I want to check or cancel my support request.',
+    answer:
+      'Open Support requests to view live statuses (Open, In review, Resolved, Cancelled) or cancel any open request.',
+    actionLabel: 'View my requests',
+    actionTo: '/dashboard/student/requests',
+    keywords: ['track', 'status', 'progress', 'cancel', 'update'],
+    icon: MessageSquareHeart,
+  },
+  {
+    id: 'deadline',
+    label: 'Deadlines',
+    question: 'Hi, I have a concern about missing coursework deadlines.',
+    answer:
+      'Reaching out early gives you the most options. Academic mentoring can help coordinate extensions, mitigating circumstances, and workload plans.',
+    actionLabel: 'Request academic help',
+    actionTo: '/dashboard/student/requests?service=academic-mentoring',
+    keywords: ['deadline', 'extension', 'late', 'missed', 'coursework', 'assignment', 'mitigating', 'fail'],
+    icon: GraduationCap,
+  },
 ];
