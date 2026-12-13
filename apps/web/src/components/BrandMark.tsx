@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2.5', className)}>
+    <div className={cn('flex shrink-0 items-center gap-2.5 whitespace-nowrap', className)}>
       <img
         src="/known-once-logo.svg"
         alt="Known Once"
