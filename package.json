@@ -13,6 +13,7 @@
     "db:generate": "prisma generate --schema=prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
     "db:push": "prisma db push --schema=prisma/schema.prisma",
+    "db:seed": "pnpm --filter @student-wellbeing/server seed",
     "db:studio": "prisma studio --schema=prisma/schema.prisma"
   },
   "devDependencies": {
