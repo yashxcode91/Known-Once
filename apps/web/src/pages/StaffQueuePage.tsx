@@ -207,7 +207,158 @@ export function StaffQueuePage() {
           </Card>
         )}
 
+        {filtered.length > 0 && (
+          <div className="space-y-3">
+            {filtered.map((referral) => (
+              <StaffReferralCard
+                key={referral.id}
+                referral={referral}
+                services={activeServices}
+                onUpdated={(msg) => {
+                  setErrorMessage(null);
+                  setSuccessMessage(msg);
+                  invalidateCrossPortalQueries(queryClient);
+                }}
+                onError={(msg) => {
+                  setSuccessMessage(null);
+                  setErrorMessage(msg);
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </DashboardLayout>
+  );
+}
+
+function StaffReferralCard({
+  referral,
+  services,
+  onUpdated,
+  onError,
+}: {
+  referral: AdminReferral;
+  services: Array<{ slug: string; name: string }>;
+  onUpdated: (message: string) => void;
+  onError: (message: string) => void;
+}) {
+  const [status, setStatus] = useState<SupportRequestStatus>(referral.status);
+  const [serviceId, setServiceId] = useState<string>(referral.serviceId ?? '');
+
+  useEffect(() => {
+    setStatus(referral.status);
+    setServiceId(referral.serviceId ?? '');
+  }, [referral.status, referral.serviceId]);
+
+  const updateMutation = useMutation({
+    mutationFn: (payload: { status?: SupportRequestStatus; serviceId?: string | null }) =>
+      updateStaffReferral(referral.id, payload),
+    onSuccess: (updated) => {
+      onUpdated(
+        `Updated "${updated.title}" to ${REQUEST_STATUS_LABELS[updated.status]} (synced with Student & Admin).`,
+      );
+    },
+    onError: (err) => {
+      onError(err instanceof ApiError ? err.message : 'Unable to update referral.');
+    },
+  });
+
+  const dirty = status !== referral.status || (serviceId || null) !== referral.serviceId;
+  const urgencyLabel = URGENCY_LABELS[referral.urgency as SupportRequestUrgency] ?? referral.urgency;
+
+  return (
+    <Card>
+      <CardContent className="space-y-3 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-semibold text-ink-900">{referral.title}</p>
+              <Badge variant={statusVariant(referral.status)}>
+                {REQUEST_STATUS_LABELS[referral.status]}
+              </Badge>
+              {referral.isOverdue && <Badge variant="terracotta">Overdue</Badge>}
+            </div>
+            <p className="text-xs text-ink-500">
+              <span className="font-medium text-ink-700">{referral.student.fullName}</span> ·{' '}
+              {referral.student.email}
+              {referral.student.department ? ` · ${referral.student.department}` : ''}
+              {referral.student.yearOfStudy ? ` · Year ${referral.student.yearOfStudy}` : ''}
+            </p>
+            <p className="text-xs leading-relaxed text-ink-700">{referral.description}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px] text-ink-500">
+              <span>Category: {CATEGORY_LABELS[referral.category]}</span>
+              <span>Urgency: {urgencyLabel}</span>
+              <span>Submitted {formatRequestDate(referral.createdAt)}</span>
+              {referral.preferredContact && <span>Contact: {referral.preferredContact}</span>}
+              {referral.resolvedAt && <span>Resolved {formatRequestDate(referral.resolvedAt)}</span>}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {referral.status === 'OPEN' && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={updateMutation.isPending}
+                onClick={() => updateMutation.mutate({ status: 'IN_REVIEW' })}
+              >
+                Accept
+              </Button>
+            )}
+            {referral.status !== 'RESOLVED' && referral.status !== 'CANCELLED' && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={updateMutation.isPending}
+                onClick={() => updateMutation.mutate({ status: 'RESOLVED' })}
+              >
+                Resolve
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-3 border-t border-hairline pt-3 sm:grid-cols-[180px_1fr_auto] sm:items-center">
+          <Select
+            value={status}
+            onChange={(e) => setStatus(e.target.value as SupportRequestStatus)}
+            aria-label={`Status for ${referral.title}`}
+          >
+            {SUPPORT_REQUEST_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {REQUEST_STATUS_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={serviceId}
+            onChange={(e) => setServiceId(e.target.value)}
+            aria-label={`Support service for ${referral.title}`}
+          >
+            <option value="">Unassigned service</option>
+            {services.map((service) => (
+              <option key={service.slug} value={service.slug}>
+                {service.name}
+              </option>
+            ))}
+          </Select>
+
+          <Button
+            size="sm"
+            disabled={!dirty || updateMutation.isPending}
+            onClick={() =>
+              updateMutation.mutate({
+                status,
+                serviceId: serviceId || null,
+              })
+            }
+          >
+            {updateMutation.isPending ? 'Saving…' : 'Save update'}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
