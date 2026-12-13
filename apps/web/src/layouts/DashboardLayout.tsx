@@ -116,11 +116,11 @@ export function DashboardLayout({
         ]
       : user?.role === ROLES.SUPPORT_STAFF
         ? [
-            { label: 'Overview', to: '/dashboard/staff', icon: LayoutGrid, active: location.pathname === '/dashboard/staff' },
-            { label: 'Assigned cases', to: '#cases', icon: ClipboardList, upcoming: true },
-            { label: 'Department collaboration', to: '#collab', icon: Users, upcoming: true },
-            { label: 'Service queue', to: '#queue', icon: Activity, upcoming: true },
-            { label: 'Appointments', to: '#appointments', icon: Calendar, upcoming: true },
+          { label: 'Overview', to: '/dashboard/staff', icon: LayoutGrid, active: location.pathname === '/dashboard/staff' },
+            { label: 'Service queue', to: '/dashboard/staff/queue', icon: ClipboardList, active: location.pathname.startsWith('/dashboard/staff/queue') },
+            { label: 'Appointments', to: '/dashboard/staff/appointments', icon: Calendar, active: location.pathname.startsWith('/dashboard/staff/appointments') },
+            { label: 'Department collaboration', to: '/dashboard/staff/collaboration', icon: Users, active: location.pathname.startsWith('/dashboard/staff/collaboration') },
+            { label: 'Student directory', to: '/dashboard/staff/students', icon: Activity, active: location.pathname.startsWith('/dashboard/staff/students') },
           ]
         : [
             { label: 'Overview', to: '/dashboard/student', icon: LayoutGrid, active: location.pathname === '/dashboard/student' },
