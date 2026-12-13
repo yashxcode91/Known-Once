@@ -184,6 +184,43 @@ export function StaffCollaborationPage() {
               </div>
             </section>
 
+            <section className="space-y-3">
+              <div>
+                <h2 className="text-base font-semibold text-ink-900">Campus support desks</h2>
+                <p className="text-xs text-ink-500">
+                  Central specialist desks available for staff handoffs and student bookings
+                </p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {services.map((service) => (
+                  <Card key={service.slug}>
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="sand">{CATEGORY_LABELS[service.category]}</Badge>
+                        <span className="text-xs font-medium text-ink-500">
+                          {service.capacityPercent}% utilized
+                        </span>
+                      </div>
+                      <CardTitle className="pt-1 text-sm">{service.name}</CardTitle>
+                      <CardDescription className="leading-relaxed">
+                        {service.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-1.5 pt-2 text-xs text-ink-500">
+                      <p className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-400" />
+                        <span>{service.location}</span>
+                      </p>
+                      <p className="flex items-center gap-1.5">
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-ink-400" />
+                        <span>{service.contact}</span>
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </section>
           </>
         )}
       </div>
