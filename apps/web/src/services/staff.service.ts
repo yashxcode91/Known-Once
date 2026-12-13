@@ -31,3 +31,33 @@ export async function updateStaffReferral(
   return data.referral;
 }
 
+export async function fetchStaffAppointments(): Promise<StaffAppointment[]> {
+  const data = await apiFetch<{ appointments: StaffAppointment[] }>('/api/staff/appointments');
+  return data.appointments;
+}
+
+export async function updateStaffAppointment(
+  id: string,
+  input: UpdateStaffAppointmentInput,
+): Promise<StaffAppointment> {
+  const data = await apiFetch<{ appointment: StaffAppointment }>(`/api/staff/appointments/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return data.appointment;
+}
+
+export async function fetchStaffDepartments(): Promise<AdminDepartmentsResponse> {
+  return apiFetch<AdminDepartmentsResponse>('/api/staff/departments');
+}
+
+export async function fetchStaffServices(): Promise<AdminServiceConfig[]> {
+  const data = await apiFetch<{ services: AdminServiceConfig[] }>('/api/staff/services');
+  return data.services;
+}
+
+export async function fetchStaffStudents(): Promise<StaffStudentRow[]> {
+  const data = await apiFetch<{ students: StaffStudentRow[] }>('/api/staff/students');
+  return data.students;
+}
+
