@@ -24,7 +24,9 @@ export function LoginPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingProvider, setPendingProvider] = useState<OAuthProvider | null>(null);
 
-  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname;
+  const fromLocation = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+  const fromPathname = fromLocation?.pathname;
+  const fromTarget = fromPathname ? `${fromPathname}${fromLocation?.search ?? ''}` : null;
   const oauthError = getOAuthErrorMessage(searchParams.get('error'));
 
   const clearOAuthError = () => {
@@ -64,8 +66,10 @@ export function LoginPage() {
           ? ['/dashboard/student', '/dashboard/staff', '/dashboard/admin']
           : [dashboardPath];
       const safeFrom =
-        from && allowedPrefixes.some((prefix) => from === prefix || from.startsWith(`${prefix}/`))
-          ? from
+        fromPathname &&
+        fromTarget &&
+        allowedPrefixes.some((prefix) => fromPathname === prefix || fromPathname.startsWith(`${prefix}/`))
+          ? fromTarget
           : null;
       navigate(safeFrom ?? dashboardPath, { replace: true });
     } catch (err) {
