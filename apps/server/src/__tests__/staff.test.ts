@@ -374,3 +374,26 @@ async function registerAndPromote(role: 'STUDENT' | 'SUPPORT_STAFF' | 'ADMIN', e
   return { agent, csrfToken, userId };
 }
 
+describe('Support Staff API & cross-portal sync', () => {
+  beforeEach(() => {
+    users.clear();
+    supportRequests.clear();
+    appointments.clear();
+    departments.clear();
+    supportServices.clear();
+  });
+
+  it('enforces SUPPORT_STAFF or ADMIN authorization on staff endpoints', async () => {
+    const student = await registerAndPromote('STUDENT', 'student@university.edu');
+    const staff = await registerAndPromote('SUPPORT_STAFF', 'staff@university.edu');
+    const admin = await registerAndPromote('ADMIN', 'admin@university.edu');
+
+    expect((await request(app).get('/api/staff/dashboard')).status).toBe(401);
+    expect((await student.agent.get('/api/staff/dashboard')).status).toBe(403);
+    expect((await student.agent.get('/api/staff/referrals')).status).toBe(403);
+
+    expect((await staff.agent.get('/api/staff/dashboard')).status).toBe(200);
+    expect((await admin.agent.get('/api/staff/dashboard')).status).toBe(200);
+  });
+
+});
