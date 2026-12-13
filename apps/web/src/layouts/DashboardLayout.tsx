@@ -95,6 +95,21 @@ export function DashboardLayout({
     navigate('/login');
   };
 
+  const staffWorkspaceItems: Array<{
+    label: string;
+    to: string;
+    icon: typeof LayoutGrid;
+    active?: boolean;
+    upcoming?: boolean;
+    section?: string;
+  }> = [
+    { label: 'Overview', to: '/dashboard/staff', icon: LayoutGrid, active: location.pathname === '/dashboard/staff' },
+    { label: 'Service queue', to: '/dashboard/staff/queue', icon: ClipboardList, active: location.pathname.startsWith('/dashboard/staff/queue') },
+    { label: 'Appointments', to: '/dashboard/staff/appointments', icon: Calendar, active: location.pathname.startsWith('/dashboard/staff/appointments') },
+    { label: 'Department collaboration', to: '/dashboard/staff/collaboration', icon: Users, active: location.pathname.startsWith('/dashboard/staff/collaboration') },
+    { label: 'Student directory', to: '/dashboard/staff/students', icon: Activity, active: location.pathname.startsWith('/dashboard/staff/students') },
+  ];
+
   const roleNavItems: Array<{
     label: string;
     to: string;
@@ -112,16 +127,11 @@ export function DashboardLayout({
           { label: 'Outcomes & reports', to: '/dashboard/admin/outcomes', icon: BarChart3, active: location.pathname.startsWith('/dashboard/admin/outcomes') },
           { label: 'Service configuration', to: '/dashboard/admin/configuration', icon: Settings, active: location.pathname.startsWith('/dashboard/admin/configuration') },
           { label: 'Support Staff View', to: '/dashboard/staff', icon: UserCheck, active: location.pathname === '/dashboard/staff', section: 'SWITCH WORKSPACE' },
+          ...(location.pathname.startsWith('/dashboard/staff') ? staffWorkspaceItems.slice(1) : []),
           { label: 'Student View', to: '/dashboard/student', icon: Compass, active: location.pathname.startsWith('/dashboard/student') },
         ]
       : user?.role === ROLES.SUPPORT_STAFF
-        ? [
-          { label: 'Overview', to: '/dashboard/staff', icon: LayoutGrid, active: location.pathname === '/dashboard/staff' },
-            { label: 'Service queue', to: '/dashboard/staff/queue', icon: ClipboardList, active: location.pathname.startsWith('/dashboard/staff/queue') },
-            { label: 'Appointments', to: '/dashboard/staff/appointments', icon: Calendar, active: location.pathname.startsWith('/dashboard/staff/appointments') },
-            { label: 'Department collaboration', to: '/dashboard/staff/collaboration', icon: Users, active: location.pathname.startsWith('/dashboard/staff/collaboration') },
-            { label: 'Student directory', to: '/dashboard/staff/students', icon: Activity, active: location.pathname.startsWith('/dashboard/staff/students') },
-          ]
+        ? staffWorkspaceItems
         : [
             { label: 'Overview', to: '/dashboard/student', icon: LayoutGrid, active: location.pathname === '/dashboard/student' },
             { label: 'Support requests', to: '/dashboard/student/requests', icon: MessageSquareHeart, active: location.pathname.startsWith('/dashboard/student/requests') },
