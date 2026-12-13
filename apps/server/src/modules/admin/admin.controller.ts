@@ -96,7 +96,8 @@ export const deleteAdminServiceHandler = wrap(async (req, res) => {
 });
 
 export const getAdminReportsHandler = wrap(async (req, res) => {
-  const days = Number(req.query.days);
+  const raw = typeof req.query.days === 'string' ? req.query.days.trim() : '';
+  const days = raw !== '' ? Number(raw) : 30;
   const reports = await getAdminReports(Number.isFinite(days) ? days : 30);
   res.status(200).json(reports);
 });
