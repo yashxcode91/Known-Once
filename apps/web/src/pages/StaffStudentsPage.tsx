@@ -101,6 +101,62 @@ export function StaffStudentsPage() {
           </Card>
         )}
 
+        {filtered.length > 0 && (
+          <div className="grid gap-3 md:grid-cols-2">
+            {filtered.map((student) => (
+              <Card key={student.id}>
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-ink-900">{student.fullName}</p>
+                        {student.studentIdentifier && (
+                          <Badge variant="sand">{student.studentIdentifier}</Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-ink-500">{student.email}</p>
+                    </div>
+                    <Badge variant={student.isActive ? 'olive' : 'terracotta'}>
+                      {student.isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
+                    <span>
+                      Faculty:{' '}
+                      <strong className="font-medium text-ink-900">
+                        {student.department ?? 'Unassigned'}
+                      </strong>
+                    </span>
+                    {student.yearOfStudy && (
+                      <span>
+                        Year: <strong className="font-medium text-ink-900">{student.yearOfStudy}</strong>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <Badge variant={student.openRequests > 0 ? 'terracotta' : 'neutral'}>
+                        {student.openRequests} open requests
+                      </Badge>
+                      <Badge variant="neutral">{student.resolvedRequests} resolved</Badge>
+                      <Badge variant={student.scheduledAppointments > 0 ? 'olive' : 'neutral'}>
+                        {student.scheduledAppointments} upcoming check-ins
+                      </Badge>
+                    </div>
+                    <Link to={`/dashboard/staff/queue?q=${encodeURIComponent(student.email)}`}>
+                      <Button variant="outline" size="sm">
+                        View requests
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
