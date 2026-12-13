@@ -1,19 +1,46 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BookOpen,
+  Building2,
   CheckCircle2,
   Compass,
   GraduationCap,
+  HeartHandshake,
+  Home,
   Lock,
   ShieldCheck,
   UserCog,
   Users,
+  Wallet,
 } from 'lucide-react';
+import {
+  CATEGORY_LABELS,
+  SUPPORT_SERVICES,
+  type SupportRequestCategory,
+} from '@student-wellbeing/shared';
 import { BrandMark } from '@/components/BrandMark';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getDashboardPathForRole, useAuth } from '@/hooks/useAuth';
+
+function ServiceIcon({ category }: { category: SupportRequestCategory }) {
+  switch (category) {
+    case 'MENTAL_WELLBEING':
+      return <HeartHandshake className="h-4.5 w-4.5" />;
+    case 'ACADEMIC':
+      return <GraduationCap className="h-4.5 w-4.5" />;
+    case 'FINANCIAL':
+      return <Wallet className="h-4.5 w-4.5" />;
+    case 'ACCESSIBILITY':
+      return <BookOpen className="h-4.5 w-4.5" />;
+    case 'HOUSING':
+      return <Home className="h-4.5 w-4.5" />;
+    default:
+      return <Compass className="h-4.5 w-4.5" />;
+  }
+}
 
 const PORTALS = [
   {
@@ -267,6 +294,54 @@ export function LandingPage() {
               </Card>
             );
           })}
+        </div>
+      </section>
+
+      {/* University Support Services Catalog */}
+      <section id="services" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-olive-700 uppercase">
+              University Support Directory
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">
+              Six connected campus support desks
+            </h2>
+          </div>
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-olive-700 hover:underline"
+          >
+            Sign in to book an appointment or raise a request
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SUPPORT_SERVICES.map((service) => (
+            <Card key={service.id} className="flex flex-col justify-between">
+              <CardHeader className="pb-3">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-row text-olive-700">
+                    <ServiceIcon category={service.category} />
+                  </div>
+                  <Badge variant="sand">{CATEGORY_LABELS[service.category]}</Badge>
+                </div>
+                <CardTitle className="text-sm">{service.name}</CardTitle>
+                <CardDescription className="leading-relaxed">
+                  {service.description}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="flex items-center justify-between border-t border-hairline pt-3 text-[11px] text-ink-500">
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Building2 className="h-3.5 w-3.5 shrink-0 text-ink-400" />
+                    <span className="truncate">{service.location}</span>
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </section>
 
