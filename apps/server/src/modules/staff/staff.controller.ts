@@ -53,3 +53,70 @@ export async function updateStaffReferralHandler(
   }
 }
 
+export async function listStaffAppointmentsHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const appointments = await listStaffAppointments();
+    res.status(200).json({ appointments });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateStaffAppointmentHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const appointment = await updateStaffAppointment(
+      String(req.params.id),
+      req.body as UpdateStaffAppointmentInput,
+    );
+    res.status(200).json({ appointment });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listStaffDepartmentsHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const result = await listStaffDepartments();
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listStaffServicesHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const services = await listStaffServices();
+    res.status(200).json({ services });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listStaffStudentsHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const students = await listStaffStudents();
+    res.status(200).json({ students });
+  } catch (err) {
+    next(err);
+  }
+}
