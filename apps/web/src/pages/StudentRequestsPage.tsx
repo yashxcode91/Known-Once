@@ -37,6 +37,7 @@ import {
   fetchStudentDirectory,
   fetchSupportRequests,
 } from '@/services/student.service';
+import { invalidateCrossPortalQueries } from '@/services/staff.service';
 
 type StatusFilter = 'ALL' | SupportRequestStatus;
 
@@ -96,8 +97,7 @@ export function StudentRequestsPage() {
     onSuccess: async () => {
       setErrorMessage(null);
       setSuccessMessage('Support request cancelled.');
-      await queryClient.invalidateQueries({ queryKey: ['student-support-requests'] });
-      await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
+      await invalidateCrossPortalQueries(queryClient);
     },
     onError: (err) => {
       setSuccessMessage(null);
@@ -121,8 +121,7 @@ export function StudentRequestsPage() {
         urgency: 'NORMAL',
         preferredContact: undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: ['student-support-requests'] });
-      await queryClient.invalidateQueries({ queryKey: ['student-portal-overview'] });
+      await invalidateCrossPortalQueries(queryClient);
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : 'Unable to submit your request. Please try again.');
     }
