@@ -32,6 +32,8 @@ interface DashboardLayoutProps {
   secondaryActionLabel?: string;
   primaryActionTo?: string;
   secondaryActionTo?: string;
+  onPrimaryAction?: () => void;
+  onSecondaryAction?: () => void;
   children: ReactNode;
 }
 
@@ -54,6 +56,8 @@ export function DashboardLayout({
   secondaryActionLabel = 'Profile & session',
   primaryActionTo,
   secondaryActionTo,
+  onPrimaryAction,
+  onSecondaryAction,
   children,
 }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
@@ -85,17 +89,24 @@ export function DashboardLayout({
     navigate('/login');
   };
 
-  const roleNavItems =
+  const roleNavItems: Array<{
+    label: string;
+    to: string;
+    icon: typeof LayoutGrid;
+    active?: boolean;
+    upcoming?: boolean;
+    section?: string;
+  }> =
     user?.role === ROLES.ADMIN
       ? [
           { label: 'Overview', to: '/dashboard/admin', icon: LayoutGrid, active: location.pathname === '/dashboard/admin' },
-          { label: 'Support Staff View', to: '/dashboard/staff', icon: UserCheck, active: location.pathname === '/dashboard/staff' },
-          { label: 'Student View', to: '/dashboard/student', icon: Compass, active: location.pathname === '/dashboard/student' },
           { label: 'Departments & capacity', to: '/dashboard/admin/departments', icon: FolderKanban, active: location.pathname.startsWith('/dashboard/admin/departments') },
           { label: 'Referral oversight', to: '/dashboard/admin/referrals', icon: ClipboardList, active: location.pathname.startsWith('/dashboard/admin/referrals') },
           { label: 'Governance & access', to: '/dashboard/admin/governance', icon: ShieldCheck, active: location.pathname.startsWith('/dashboard/admin/governance') },
           { label: 'Outcomes & reports', to: '/dashboard/admin/outcomes', icon: BarChart3, active: location.pathname.startsWith('/dashboard/admin/outcomes') },
           { label: 'Service configuration', to: '/dashboard/admin/configuration', icon: Settings, active: location.pathname.startsWith('/dashboard/admin/configuration') },
+          { label: 'Support Staff View', to: '/dashboard/staff', icon: UserCheck, active: location.pathname === '/dashboard/staff', section: 'SWITCH WORKSPACE' },
+          { label: 'Student View', to: '/dashboard/student', icon: Compass, active: location.pathname.startsWith('/dashboard/student') },
         ]
       : user?.role === ROLES.SUPPORT_STAFF
         ? [
@@ -115,7 +126,7 @@ export function DashboardLayout({
           ];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink-900 flex">
+    <div className="flex min-h-screen overflow-x-clip bg-canvas text-ink-900">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
@@ -127,7 +138,7 @@ export function DashboardLayout({
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-hairline bg-surface transition-transform duration-200 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-60 shrink-0 flex-col border-r border-hairline bg-surface transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -156,32 +167,41 @@ export function DashboardLayout({
                 return (
                   <div
                     key={item.label}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-ink-500/80"
-                    title="Placeholder for Phase 2"
+                    className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] text-ink-500/80"
+                    title="Reserved for Phase 2 Track 03 / Track 04 module"
                   >
-                    <span className="flex items-center gap-2.5 truncate">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <Icon className="h-4 w-4 shrink-0 text-ink-400" />
                       <span className="truncate">{item.label}</span>
+                    </span>
+                    <span className="shrink-0 rounded bg-row px-1.5 py-0.5 text-[10px] font-medium text-ink-400">
+                      Soon
                     </span>
                   </div>
                 );
               }
 
               return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setSidebarOpen(false)}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
-                    item.active
-                      ? 'bg-olive-100 text-olive-800'
-                      : 'text-ink-700 hover:bg-row hover:text-ink-900',
+                <div key={item.label}>
+                  {item.section && (
+                    <p className="mt-4 border-t border-hairline px-3 pt-3 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-ink-400">
+                      {item.section}
+                    </p>
                   )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
+                  <Link
+                    to={item.to}
+                    onClick={() => setSidebarOpen(false)}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
+                      item.active
+                        ? 'bg-olive-100 text-olive-800'
+                        : 'text-ink-700 hover:bg-row hover:text-ink-900',
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                </div>
               );
             })}
           </div>
@@ -225,45 +245,53 @@ export function DashboardLayout({
       </aside>
 
       {/* Main Canvas */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="px-6 pt-6 pb-2 lg:px-8 lg:pt-7">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="px-4 pt-5 pb-2 sm:px-6 lg:px-8 lg:pt-7">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
               <button
                 type="button"
-                className="mt-0.5 rounded-lg border border-hairline bg-white p-2 text-ink-700 hover:bg-row lg:hidden"
+                className="mt-0.5 shrink-0 rounded-lg border border-hairline bg-white p-2 text-ink-700 hover:bg-row lg:hidden"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open navigation"
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-[26px]">
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-2xl font-semibold tracking-tight text-ink-900 sm:text-[26px]">
                   {title}
                 </h1>
                 <p className="mt-1 text-xs text-ink-500">{subtitle}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <Button
-                size="sm"
-                onClick={primaryActionTo ? () => navigate(primaryActionTo) : undefined}
-              >
-                {primaryActionLabel}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={secondaryActionTo ? () => navigate(secondaryActionTo) : undefined}
-              >
-                {secondaryActionLabel}
-              </Button>
-            </div>
+            {(primaryActionTo || onPrimaryAction || secondaryActionTo || onSecondaryAction) && (
+              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                {(primaryActionTo || onPrimaryAction) && (
+                  <Button
+                    size="sm"
+                    onClick={() => (onPrimaryAction ? onPrimaryAction() : primaryActionTo && navigate(primaryActionTo))}
+                  >
+                    {primaryActionLabel}
+                  </Button>
+                )}
+                {(secondaryActionTo || onSecondaryAction) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      onSecondaryAction ? onSecondaryAction() : secondaryActionTo && navigate(secondaryActionTo)
+                    }
+                  >
+                    {secondaryActionLabel}
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </header>
 
-        <main className="flex-1 px-6 py-5 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
