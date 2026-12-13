@@ -125,4 +125,26 @@ export const CHAT_TOPICS: ChatTopic[] = [
     keywords: ['budget', 'expense', 'finance', 'debt', 'bill', 'loan'],
     icon: Wallet,
   },
+  {
+    id: 'housing',
+    label: 'Housing',
+    question: 'Hi, I have a concern about my housing or accommodation.',
+    answer:
+      'Housing & accommodation helps with hall room transfers, roommate conflicts, and private tenancy contract advice.',
+    actionLabel: 'Contact Housing team',
+    actionTo: '/dashboard/student/requests?service=housing-accommodation',
+    keywords: ['housing', 'room', 'rent', 'tenancy', 'landlord', 'dorm', 'accommodation', 'hall'],
+    icon: House,
+  },
+  {
+    id: 'privacy',
+    label: 'Privacy & safety',
+    question: 'Hi, I have a privacy concern about who sees my data.',
+    answer:
+      'Your requests and appointments are protected by server-verified authentication and RBAC. Only you and authorized support/admin staff can view them.',
+    actionLabel: 'Manage my profile',
+    actionTo: '/dashboard/student/profile',
+    keywords: ['privacy', 'data', 'confidential', 'safe', 'security', 'profile', 'who sees', 'consent'],
+    icon: ShieldCheck,
+  },
 ];
