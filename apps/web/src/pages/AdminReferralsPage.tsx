@@ -24,7 +24,8 @@ import {
 } from '@/components/student/StudentFormControls';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ApiError } from '@/lib/api';
-import { fetchAdminServices, fetchReferrals, updateReferral } from '@/services/admin.service';
+import { fetchReferrals, fetchAdminServices, updateReferral } from '@/services/admin.service';
+import { invalidateCrossPortalQueries } from '@/services/staff.service';
 
 type StatusFilter = 'ALL' | SupportRequestStatus;
 
@@ -213,8 +214,7 @@ export function AdminReferralsPage() {
                 onSaved={async (message) => {
                   setErrorMessage(null);
                   setSuccessMessage(message);
-                  await queryClient.invalidateQueries({ queryKey: ['admin-referrals'] });
-                  await queryClient.invalidateQueries({ queryKey: ['admin-reports'] });
+                  await invalidateCrossPortalQueries(queryClient);
                 }}
                 onError={(message) => {
                   setSuccessMessage(null);
