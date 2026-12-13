@@ -186,6 +186,110 @@ export function StaffDashboardPage() {
               />
             </div>
 
+            {/* Staff action queue */}
+            {attentionRows.length > 0 ? (
+              <AttentionListCard
+                title={
+                  urgentOnly
+                    ? 'Priority triage queue · Urgent & overdue only'
+                    : 'Priority triage queue'
+                }
+                rows={attentionRows}
+              />
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    {urgentOnly
+                      ? 'Priority triage queue · Urgent & overdue only'
+                      : 'Priority triage queue'}
+                  </CardTitle>
+                  <CardDescription>
+                    {urgentOnly
+                      ? 'No urgent or overdue referrals right now. Clear the urgent filter to view all open requests.'
+                      : 'No active student referrals waiting for triage.'}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            )}
+
+            {selectedReferral && (
+              <Card>
+                <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={selectedReferral.isOverdue ? 'terracotta' : 'olive'}>
+                        {REQUEST_STATUS_LABELS[selectedReferral.status]}
+                      </Badge>
+                      <Badge variant="sand">{CATEGORY_LABELS[selectedReferral.category]}</Badge>
+                      <span className="text-xs text-ink-500">
+                        Submitted {formatRequestDate(selectedReferral.createdAt)}
+                      </span>
+                    </div>
+                    <CardTitle className="mt-2 text-base">{selectedReferral.title}</CardTitle>
+                    <CardDescription>
+                      Student: <span className="font-medium text-ink-900">{selectedReferral.student.fullName}</span> (
+                      {selectedReferral.student.email})
+                      {selectedReferral.student.department ? ` · ${selectedReferral.student.department}` : ''}
+                    </CardDescription>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReferral(null)}
+                    aria-label="Close detail"
+                    className="rounded-md p-1 text-ink-500 hover:bg-row hover:text-ink-900 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="rounded-lg bg-row p-3.5 text-xs leading-relaxed text-ink-700">
+                    {selectedReferral.description}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+                    <div className="flex flex-wrap gap-2">
+                      {selectedReferral.status === 'OPEN' && (
+                        <Button
+                          size="sm"
+                          disabled={triageMutation.isPending}
+                          onClick={() =>
+                            triageMutation.mutate({ id: selectedReferral.id, status: 'IN_REVIEW' })
+                          }
+                        >
+                          Accept to review
+                        </Button>
+                      )}
+                      {selectedReferral.status !== 'RESOLVED' && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={triageMutation.isPending}
+                          onClick={() =>
+                            triageMutation.mutate({ id: selectedReferral.id, status: 'RESOLVED' })
+                          }
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Mark resolved
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          navigate(
+                            `/dashboard/staff/queue?q=${encodeURIComponent(selectedReferral.student.fullName)}`,
+                          )
+                        }
+                      >
+                        Route or edit in queue
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
           </>
         )}
       </div>
