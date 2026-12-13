@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck, Users } from 'lucide-react';
 import {
@@ -203,6 +203,10 @@ function GovernanceUserRow({
   const [role, setRole] = useState<Role>(user.role);
   const [isSaving, setIsSaving] = useState(false);
 
+  useEffect(() => {
+    setRole(user.role);
+  }, [user.role]);
+
   const saveRoleMutation = useMutation({
     mutationFn: () => updateAdminUser(user.id, { role }),
     onSuccess: async () => {
@@ -257,7 +261,7 @@ function GovernanceUserRow({
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <Select
           aria-label={`Role for ${user.fullName}`}
-          className="w-44"
+          wrapperClassName="w-full sm:w-44"
           value={role}
           disabled={isSelf}
           onChange={(event) => setRole(event.target.value as Role)}
@@ -271,6 +275,7 @@ function GovernanceUserRow({
         <Button
           variant="outline"
           size="sm"
+          className="shrink-0"
           disabled={isSelf || isSaving || role === user.role}
           onClick={() => {
             setIsSaving(true);
@@ -282,6 +287,7 @@ function GovernanceUserRow({
         <Button
           variant="ghost"
           size="sm"
+          className="shrink-0"
           disabled={isSelf || toggleActiveMutation.isPending}
           onClick={() => toggleActiveMutation.mutate()}
         >
