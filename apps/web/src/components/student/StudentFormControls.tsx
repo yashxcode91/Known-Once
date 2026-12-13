@@ -14,15 +14,16 @@ export function FieldLabel({ children, htmlFor }: { children: ReactNode; htmlFor
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
+  wrapperClassName?: string;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, error, children, ...props }, ref) => {
+  ({ className, wrapperClassName, error, children, ...props }, ref) => {
     return (
-      <div className="w-full">
+      <div className={cn('w-full min-w-0', wrapperClassName)}>
         <select
           ref={ref}
-          className={cn(selectClassName, error && 'border-terracotta-600', className)}
+          className={cn(selectClassName, 'min-w-0', error && 'border-terracotta-600', className)}
           {...props}
         >
           {children}
