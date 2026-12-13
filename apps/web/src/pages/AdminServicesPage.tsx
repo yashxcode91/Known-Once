@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Settings, Trash2 } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Settings, Trash2 } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   SUPPORT_REQUEST_CATEGORIES,
@@ -55,6 +55,10 @@ export function AdminServicesPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [visibilityFilter, setVisibilityFilter] = useState<'ALL' | 'LIVE' | 'HIDDEN'>('ALL');
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState<string>('MENTAL_WELLBEING');
@@ -81,6 +85,18 @@ export function AdminServicesPage() {
     event.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
+    if (name.trim().length < 2) {
+      setErrorMessage('Service name must be at least 2 characters.');
+      return;
+    }
+    if (description.trim().length < 10) {
+      setErrorMessage('Description must be at least 10 characters.');
+      return;
+    }
+    if (!location.trim() || !contact.trim()) {
+      setErrorMessage('Location and contact are required.');
+      return;
+    }
     setIsCreating(true);
     try {
       const created = await createAdminService({
@@ -100,6 +116,7 @@ export function AdminServicesPage() {
       setContact('');
       setCapacityPercent('0');
       setSortOrder('0');
+      setShowCreateForm(false);
       await invalidate();
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : 'Unable to create this service.');
@@ -109,6 +126,22 @@ export function AdminServicesPage() {
   };
 
   const services = servicesQuery.data ?? [];
+  const filteredServices = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return services.filter((service) => {
+      if (categoryFilter !== 'ALL' && service.category !== categoryFilter) return false;
+      if (visibilityFilter === 'LIVE' && !service.isActive) return false;
+      if (visibilityFilter === 'HIDDEN' && service.isActive) return false;
+      if (!term) return true;
+      return (
+        service.name.toLowerCase().includes(term) ||
+        service.description.toLowerCase().includes(term) ||
+        service.location.toLowerCase().includes(term) ||
+        service.contact.toLowerCase().includes(term)
+      );
+    });
+  }, [services, search, categoryFilter, visibilityFilter]);
+  const isCreateOpen = showCreateForm || (services.length === 0 && !servicesQuery.isLoading);
 
   return (
     <DashboardLayout
@@ -123,6 +156,59 @@ export function AdminServicesPage() {
         <FormError message={errorMessage} />
         <FormSuccess message={successMessage} />
 
+        <Card>
+          <CardContent className="flex flex-col gap-3 pt-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_200px_150px]">
+              <Input
+                type="search"
+                placeholder="Search services by name, location, or contact…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Search services"
+              />
+              <Select
+                aria-label="Filter by category"
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
+              >
+                <option value="ALL">All categories</option>
+                {SUPPORT_REQUEST_CATEGORIES.map((value) => (
+                  <option key={value} value={value}>
+                    {CATEGORY_LABELS[value]}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Filter by visibility"
+                value={visibilityFilter}
+                onChange={(event) => setVisibilityFilter(event.target.value as 'ALL' | 'LIVE' | 'HIDDEN')}
+              >
+                <option value="ALL">All statuses</option>
+                <option value="LIVE">Live only</option>
+                <option value="HIDDEN">Hidden only</option>
+              </Select>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void servicesQuery.refetch()}
+                disabled={servicesQuery.isFetching}
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${servicesQuery.isFetching ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+              {services.length > 0 && (
+                <Button size="sm" onClick={() => setShowCreateForm((prev) => !prev)}>
+                  <Plus className="h-3.5 w-3.5" />
+                  {showCreateForm ? 'Hide form' : 'Add service'}
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {isCreateOpen && (
         <Card>
           <CardHeader>
             <CardTitle>Add a service</CardTitle>
@@ -222,6 +308,7 @@ export function AdminServicesPage() {
             </form>
           </CardContent>
         </Card>
+        )}
 
         {servicesQuery.isLoading ? (
           <LoadingState label="Loading services…" />
@@ -232,9 +319,23 @@ export function AdminServicesPage() {
               Retry
             </Button>
           </div>
+        ) : filteredServices.length === 0 ? (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <Settings className="mx-auto h-5 w-5 text-ink-400" />
+              <p className="mt-3 text-sm font-medium text-ink-900">
+                {services.length === 0 ? 'No services configured' : 'No services match your filters'}
+              </p>
+              <p className="mt-1 text-xs text-ink-500">
+                {services.length === 0
+                  ? 'Add your first university support service above.'
+                  : 'Try adjusting the search or category filter.'}
+              </p>
+            </CardContent>
+          </Card>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">
-            {services.map((service) => (
+            {filteredServices.map((service) => (
               <ServiceConfigCard
                 key={service.slug}
                 service={service}
@@ -247,7 +348,10 @@ export function AdminServicesPage() {
                   setSuccessMessage(message);
                   await invalidate();
                 }}
-                onError={(message) => setErrorMessage(message)}
+                onError={(message) => {
+                  setSuccessMessage(null);
+                  setErrorMessage(message);
+                }}
               />
             ))}
           </div>
@@ -272,14 +376,12 @@ function ServiceConfigCard({
   onSaved: (message: string) => Promise<void>;
   onError: (message: string) => void;
 }) {
-  const queryClient = useQueryClient();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteAdminService(service.slug),
     onSuccess: async () => {
       await onSaved(`“${service.name}” deleted.`);
-      await queryClient.invalidateQueries({ queryKey: ['admin-services'] });
     },
     onError: (err) => {
       setConfirmingDelete(false);
@@ -288,7 +390,13 @@ function ServiceConfigCard({
   });
 
   return (
-    <Card className={cn('transition-shadow hover:shadow-[0_4px_16px_rgba(34,37,32,0.06)]', !service.isActive && 'opacity-70')}>
+    <Card
+      className={cn(
+        'transition-shadow hover:shadow-[0_4px_16px_rgba(34,37,32,0.06)]',
+        isEditing && 'lg:col-span-2',
+        !service.isActive && 'opacity-70',
+      )}
+    >
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
