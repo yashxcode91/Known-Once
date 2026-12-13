@@ -100,9 +100,9 @@ export function AdminOutcomesPage() {
           <p className="text-xs text-ink-500">
             All figures are computed live from stored requests, appointments, and profiles.
           </p>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Select
-              className="w-44"
+              wrapperClassName="w-full sm:w-44"
               aria-label="Report period"
               value={String(days)}
               onChange={(event) => setDays(Number(event.target.value))}
@@ -111,7 +111,7 @@ export function AdminOutcomesPage() {
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
             </Select>
-            <Button variant="outline" size="sm" disabled={!reports} onClick={exportCsv}>
+            <Button variant="outline" size="sm" className="shrink-0" disabled={!reports} onClick={exportCsv}>
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </Button>
@@ -184,15 +184,15 @@ export function AdminOutcomesPage() {
                   </p>
                 ) : (
                   <>
-                    <div className="flex h-32 items-end gap-1" aria-hidden="true">
+                    <div className="flex h-32 items-end gap-0.5 sm:gap-1" aria-hidden="true">
                       {reports.window.trend.map((point) => (
                         <div
                           key={point.date}
                           className={cn(
-                            'min-w-1 flex-1 rounded-t-sm transition-all',
+                            'min-w-0.5 flex-1 rounded-t-sm transition-all',
                             point.count > 0 ? 'bg-olive-500' : 'bg-olive-100',
                           )}
-                          style={{ height: `${point.count > 0 ? Math.max(3, (point.count / trendMax) * 100) : 2}%` }}
+                          style={{ height: `${point.count > 0 ? Math.max(8, (point.count / trendMax) * 100) : 3}%` }}
                           title={`${point.date}: ${point.count} referral(s)`}
                         />
                       ))}
