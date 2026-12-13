@@ -300,6 +300,11 @@ export function DashboardLayout({
         <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8">{children}</main>
       </div>
 
+      {location.pathname.startsWith('/dashboard/student') && (
+        <Suspense fallback={null}>
+          <StudentSupportChatbot />
+        </Suspense>
+      )}
     </div>
   );
 }
