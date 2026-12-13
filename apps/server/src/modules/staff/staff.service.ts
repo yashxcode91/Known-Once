@@ -218,3 +218,57 @@ export async function updateStaffAppointment(
   return toStaffAppointment(updated);
 }
 
+export async function listStaffDepartments() {
+  return listDepartments();
+}
+
+export async function listStaffServices() {
+  const services = await listAdminServices();
+  return services.filter((s) => s.isActive);
+}
+
+export async function listStaffStudents(): Promise<StaffStudentRow[]> {
+  const students = await prisma.user.findMany({
+    where: { role: 'STUDENT' },
+    include: {
+      studentProfile: {
+        include: { departmentRecord: true },
+      },
+      supportRequests: {
+        select: { status: true },
+      },
+      appointments: {
+        select: { status: true },
+      },
+    },
+    orderBy: { fullName: 'asc' },
+    take: 500,
+  });
+
+  return students.map((student) => {
+    const profile = student.studentProfile;
+    const openRequests = student.supportRequests.filter(
+      (r) => r.status === 'OPEN' || r.status === 'IN_REVIEW',
+    ).length;
+    const resolvedRequests = student.supportRequests.filter((r) => r.status === 'RESOLVED').length;
+    const scheduledAppointments = student.appointments.filter((a) => a.status === 'SCHEDULED').length;
+    const completedAppointments = student.appointments.filter((a) => a.status === 'COMPLETED').length;
+
+    return {
+      id: student.id,
+      fullName: student.fullName,
+      email: student.email,
+      username: student.username,
+      isActive: student.isActive,
+      studentIdentifier: profile?.studentIdentifier ?? null,
+      department: profile?.departmentRecord?.name ?? profile?.department ?? null,
+      departmentId: profile?.departmentId ?? null,
+      yearOfStudy: profile?.yearOfStudy ?? null,
+      openRequests,
+      resolvedRequests,
+      scheduledAppointments,
+      completedAppointments,
+      createdAt: student.createdAt.toISOString(),
+    };
+  });
+}
