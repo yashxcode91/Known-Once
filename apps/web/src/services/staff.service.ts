@@ -61,3 +61,23 @@ export async function fetchStaffStudents(): Promise<StaffStudentRow[]> {
   return data.students;
 }
 
+export async function invalidateCrossPortalQueries(queryClient: QueryClient): Promise<void> {
+  const keys = [
+    'staff-dashboard',
+    'staff-referrals',
+    'staff-appointments',
+    'staff-departments',
+    'staff-services',
+    'staff-students',
+    'admin-referrals',
+    'admin-reports',
+    'admin-departments',
+    'admin-services',
+    'admin-users',
+    'student-portal-overview',
+    'student-support-requests',
+    'student-appointments',
+    'student-directory',
+  ];
+  await Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+}
