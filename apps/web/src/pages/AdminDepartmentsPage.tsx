@@ -29,6 +29,7 @@ import {
   fetchDepartments,
   updateDepartment,
 } from '@/services/admin.service';
+import { invalidateCrossPortalQueries } from '@/services/staff.service';
 
 function CapacityBar({ percent }: { percent: number }) {
   const isHigh = percent >= 90;
@@ -73,9 +74,8 @@ export function AdminDepartmentsPage() {
     queryFn: fetchDepartments,
   });
 
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['admin-departments'] });
-    await queryClient.invalidateQueries({ queryKey: ['admin-reports'] });
+  const invalidate = () => {
+    invalidateCrossPortalQueries(queryClient);
   };
 
   const toggleActiveMutation = useMutation({
