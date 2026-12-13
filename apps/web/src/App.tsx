@@ -37,6 +37,15 @@ const StaffDashboardPage = lazy(() =>
 const StaffQueuePage = lazy(() =>
   import('@/pages/StaffQueuePage').then((m) => ({ default: m.StaffQueuePage })),
 );
+const StaffAppointmentsPage = lazy(() =>
+  import('@/pages/StaffAppointmentsPage').then((m) => ({ default: m.StaffAppointmentsPage })),
+);
+const StaffCollaborationPage = lazy(() =>
+  import('@/pages/StaffCollaborationPage').then((m) => ({ default: m.StaffCollaborationPage })),
+);
+const StaffStudentsPage = lazy(() =>
+  import('@/pages/StaffStudentsPage').then((m) => ({ default: m.StaffStudentsPage })),
+);
 
 const AdminDashboardPage = lazy(() =>
   import('@/pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
@@ -115,6 +124,9 @@ export function App() {
               <Route element={<ProtectedRoute allowedRoles={[ROLES.SUPPORT_STAFF, ROLES.ADMIN]} />}>
                 <Route path="/dashboard/staff" element={<StaffDashboardPage />} />
                 <Route path="/dashboard/staff/queue" element={<StaffQueuePage />} />
+                <Route path="/dashboard/staff/appointments" element={<StaffAppointmentsPage />} />
+                <Route path="/dashboard/staff/collaboration" element={<StaffCollaborationPage />} />
+                <Route path="/dashboard/staff/students" element={<StaffStudentsPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
