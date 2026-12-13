@@ -18,7 +18,9 @@ const DEPARTMENTS = [
   'Arts & Humanities',
   'Social Sciences',
   'Natural Sciences',
-  'Education',
+  'Education & Teaching',
+  'Architecture & Design',
+  'Psychology & Neuroscience',
   'Law',
   'Other',
 ];
