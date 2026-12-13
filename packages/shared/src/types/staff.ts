@@ -43,3 +43,38 @@ export interface StaffStudentRow {
   createdAt: string;
 }
 
+export interface StaffCategoryBreakdown {
+  key: SupportRequestCategory;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface StaffDashboardOverview {
+  staffMember: {
+    id: string;
+    fullName: string;
+    email: string;
+    role: Role;
+    departmentId: string | null;
+    departmentName: string | null;
+  };
+  counts: {
+    activeSupportCircles: number;
+    openRequests: number;
+    inReviewRequests: number;
+    resolvedRequests: number;
+    urgentOrHighRequests: number;
+    unassignedRequests: number;
+    overdueRequests: number;
+    scheduledAppointments: number;
+    completedAppointments: number;
+    totalStudents: number;
+    departmentCount: number;
+  };
+  byCategory: StaffCategoryBreakdown[];
+  services: AdminServiceConfig[];
+  departments: AdminDepartment[];
+  priorityQueue: AdminReferral[];
+  upcomingAppointments: StaffAppointment[];
+}
