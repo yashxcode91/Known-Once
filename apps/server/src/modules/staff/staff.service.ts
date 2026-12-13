@@ -179,3 +179,42 @@ export async function updateStaffReferral(id: string, input: UpdateReferralInput
   return updateReferral(id, input);
 }
 
+export async function listStaffAppointments(): Promise<StaffAppointment[]> {
+  const rows = await prisma.appointment.findMany({
+    include: {
+      user: {
+        include: { studentProfile: true },
+      },
+    },
+    orderBy: [{ scheduledAt: 'asc' }],
+    take: 500,
+  });
+
+  return rows.map(toStaffAppointment);
+}
+
+export async function updateStaffAppointment(
+  id: string,
+  input: UpdateStaffAppointmentInput,
+): Promise<StaffAppointment> {
+  const existing = await prisma.appointment.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Appointment not found', 'APPOINTMENT_NOT_FOUND');
+  }
+
+  const updated = await prisma.appointment.update({
+    where: { id },
+    data: {
+      ...(input.status !== undefined ? { status: input.status } : {}),
+      ...(input.notes !== undefined ? { notes: input.notes } : {}),
+    },
+    include: {
+      user: {
+        include: { studentProfile: true },
+      },
+    },
+  });
+
+  return toStaffAppointment(updated);
+}
+
