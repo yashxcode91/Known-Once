@@ -103,4 +103,26 @@ export const CHAT_TOPICS: ChatTopic[] = [
     keywords: ['exam', 'adjust', 'disab', 'access', 'extra time', 'assistive', 'neuro'],
     icon: Accessibility,
   },
+  {
+    id: 'funds',
+    label: 'Emergency funds',
+    question: 'Hi, I have an urgent financial hardship concern.',
+    answer:
+      'Financial support & hardship handles emergency bursaries and short-term grants confidentially. Submit a High or Urgent support request so they can respond quickly.',
+    actionLabel: 'Request financial help',
+    actionTo: '/dashboard/student/requests?service=financial-support',
+    keywords: ['fund', 'money', 'hardship', 'bursary', 'grant', 'broke', 'tuition', 'stipend'],
+    icon: Wallet,
+  },
+  {
+    id: 'budget',
+    label: 'Budget advice',
+    question: 'Can someone help me with student budgeting?',
+    answer:
+      'Yes—you can book a private check-in with Financial support & hardship for term budgeting, fee plans, and funding signposting.',
+    actionLabel: 'Book finance check-in',
+    actionTo: '/dashboard/student/appointments?service=financial-support',
+    keywords: ['budget', 'expense', 'finance', 'debt', 'bill', 'loan'],
+    icon: Wallet,
+  },
 ];
