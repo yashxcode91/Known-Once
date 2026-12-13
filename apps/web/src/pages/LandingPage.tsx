@@ -125,6 +125,29 @@ const WELLBEING_PILLARS = [
   },
 ];
 
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Set up your space',
+    desc: 'Create your student account in under a minute and add your faculty and study details so support teams understand your context.',
+  },
+  {
+    step: '02',
+    title: 'Reach out or book a chat',
+    desc: 'Explore the campus support directory, use the 3×4 quick guide, raise a concern openly or anonymously, or schedule an appointment.',
+  },
+  {
+    step: '03',
+    title: 'Coordinated advisor care',
+    desc: 'Specialists across counselling, academic mentoring, finance, accessibility, and housing work together without asking you to repeat your history.',
+  },
+  {
+    step: '04',
+    title: 'Balanced campus support',
+    desc: 'University coordinators track service waiting times and department capacity so every faculty receives timely care all term.',
+  },
+];
+
 export function LandingPage() {
   const { user, isAuthenticated } = useAuth();
 
@@ -415,30 +438,16 @@ export function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="mx-auto max-w-6xl px-6 py-12 pb-20">
+      <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-10 pb-16 sm:px-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">How it works</CardTitle>
-            <CardDescription>Three steps from account creation to coordinated care</CardDescription>
+            <CardTitle className="text-lg">How support flows on Known Once</CardTitle>
+            <CardDescription>
+              Four gentle steps from reaching out to coordinated university care
+            </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 pt-2 md:grid-cols-3">
-            {[
-              {
-                step: '01',
-                title: 'Register & verify',
-                desc: 'Students create an account under a strict policy with a linked StudentProfile record.',
-              },
-              {
-                step: '02',
-                title: 'Role-based routing',
-                desc: 'Authenticated sessions resolve via /api/auth/me and route each user to their workspace.',
-              },
-              {
-                step: '03',
-                title: 'Modular extension',
-                desc: 'Support circles, referrals, or AI self-service plug into the shared foundation cleanly.',
-              },
-            ].map((item) => (
+          <CardContent className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+            {WORKFLOW_STEPS.map((item) => (
               <div key={item.step} className="rounded-lg bg-row p-4">
                 <span className="text-[11px] font-semibold tracking-wider text-olive-600">
                   STEP {item.step}
