@@ -290,6 +290,95 @@ export function StaffDashboardPage() {
               </Card>
             )}
 
+            <div className="grid gap-5 lg:grid-cols-2">
+              {/* Upcoming check-ins */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <div>
+                    <CardTitle>Upcoming scheduled check-ins</CardTitle>
+                    <CardDescription>Live student bookings across support desks</CardDescription>
+                  </div>
+                  <Link
+                    to="/dashboard/staff/appointments"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-olive-700 hover:underline"
+                  >
+                    Manage all
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </CardHeader>
+                <CardContent className="space-y-2.5">
+                  {data.upcomingAppointments.length === 0 ? (
+                    <p className="rounded-lg bg-row px-4 py-5 text-xs text-ink-500">
+                      No upcoming scheduled appointments right now.
+                    </p>
+                  ) : (
+                    data.upcomingAppointments.slice(0, 4).map((appt) => (
+                      <div
+                        key={appt.id}
+                        className="flex items-center justify-between gap-3 rounded-lg bg-row px-3.5 py-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <AppointmentDateBlock iso={appt.scheduledAt} />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-ink-900">
+                              {appt.student.fullName} · {appt.serviceName}
+                            </p>
+                            <p className="truncate text-xs text-ink-500">
+                              {formatAppointmentDateTime(appt.scheduledAt)} ·{' '}
+                              {APPOINTMENT_MODE_LABELS[appt.mode]}
+                            </p>
+                          </div>
+                        </div>
+                        <Badge variant="olive">Scheduled</Badge>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Staff account & cross-portal quick links */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Staff coordinator profile & portals</CardTitle>
+                  <CardDescription>
+                    Connected session synced with Student and Admin records
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-hairline pb-2.5 text-sm">
+                    <span className="text-ink-500">Name</span>
+                    <span className="font-medium text-ink-900">{data.staffMember.fullName}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-hairline pb-2.5 text-sm">
+                    <span className="text-ink-500">Department</span>
+                    <span className="font-medium text-ink-900">
+                      {data.staffMember.departmentName ?? 'Cross-faculty coordination'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-hairline pb-2.5 text-sm">
+                    <span className="text-ink-500">Role policy</span>
+                    <Badge variant="olive" className="gap-1">
+                      <ShieldCheck className="h-3 w-3" />
+                      {ROLE_LABELS[data.staffMember.role]}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <Link to="/dashboard/staff/collaboration">
+                      <Button variant="outline" size="sm" className="w-full justify-between">
+                        Faculty collaboration
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                    <Link to="/dashboard/staff/students">
+                      <Button variant="outline" size="sm" className="w-full justify-between">
+                        Student directory
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </>
         )}
       </div>
