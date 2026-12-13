@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { ROLES, loginSchema, type LoginInput } from '@student-wellbeing/shared';
 import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +15,7 @@ export function AdminLoginPage() {
   const { user, login, logout } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -102,12 +103,13 @@ export function AdminLoginPage() {
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-ink-700">
+                  <label htmlFor="admin-email" className="mb-1.5 block text-xs font-medium text-ink-700">
                     Administrator email
                   </label>
                   <Input
+                    id="admin-email"
                     type="email"
-                    placeholder="admin@university.edu"
+                    placeholder="admin@knownonce.edu"
                     autoComplete="username"
                     error={errors.email?.message}
                     {...register('email')}
@@ -115,14 +117,28 @@ export function AdminLoginPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-ink-700">Password</label>
-                  <Input
-                    type="password"
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                    error={errors.password?.message}
-                    {...register('password')}
-                  />
+                  <label htmlFor="admin-password" className="mb-1.5 block text-xs font-medium text-ink-700">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="admin-password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="••••••••"
+                      autoComplete="current-password"
+                      className="pr-10"
+                      error={errors.password?.message}
+                      {...register('password')}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute top-2.5 right-3 rounded p-0.5 text-ink-400 hover:text-ink-900 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -136,7 +152,11 @@ export function AdminLoginPage() {
           <p className="pt-1 text-center text-xs text-ink-500">
             Student or support staff?{' '}
             <Link to="/login" className="font-medium text-olive-700 hover:underline">
-              Use the main sign-in
+              Student sign-in
+            </Link>
+            {' · '}
+            <Link to="/staff/login" className="font-medium text-olive-700 hover:underline">
+              Support staff sign-in
             </Link>
           </p>
         </CardContent>
