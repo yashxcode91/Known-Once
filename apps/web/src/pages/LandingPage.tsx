@@ -5,6 +5,7 @@ import {
   Building2,
   CheckCircle2,
   Compass,
+  EyeOff,
   GraduationCap,
   HeartHandshake,
   Home,
@@ -97,6 +98,30 @@ const PORTALS = [
     ],
     primaryLabel: 'Admin console sign-in',
     primaryTo: '/admin/login',
+  },
+];
+
+const WELLBEING_PILLARS = [
+  {
+    icon: HeartHandshake,
+    title: 'Tell it once, never five times',
+    description:
+      'Explain what you are going through once when you reach out. Approved campus advisors can review shared context with your consent, sparing you repetitive intake forms.',
+    tags: ['Continuous care', 'Consent-led sharing'],
+  },
+  {
+    icon: EyeOff,
+    title: 'Private & anonymous options',
+    description:
+      'Whether you want a confidential counselling session or need to raise an anonymous concern first, every pathway respects personal boundaries and emotional safety.',
+    tags: ['Anonymous concern option', 'Judgement-free'],
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Trusted university boundaries',
+    description:
+      'Separate portals for students, faculty support staff, and service directors keep sensitive personal conversations visible only to the people supporting you.',
+    tags: ['Verified staff only', 'Safe campus spaces'],
   },
 ];
 
@@ -345,57 +370,47 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Core Capabilities */}
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
-            Built on a common, extensible foundation
+      {/* Wellbeing, Privacy & Care Philosophy */}
+      <section id="wellbeing" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-7">
+          <p className="text-xs font-semibold tracking-wider text-olive-700 uppercase">
+            Student Care & Confidentiality
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">
+            Designed around student trust, dignity, and continuity
           </h2>
-          <p className="mt-1.5 text-sm text-ink-500">
-            Shared identity, role governance, and calm UI primitives supporting both challenge
-            tracks.
+          <p className="mt-1.5 max-w-2xl text-sm text-ink-500">
+            Asking for help during university life should feel calm and human—not like navigating
+            disconnected forms across separate offices.
           </p>
         </div>
 
         <div className="grid gap-5 md:grid-cols-3">
-          <Card>
-            <CardHeader>
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
-                <ShieldCheck className="h-4.5 w-4.5" />
-              </div>
-              <CardTitle>Defense-in-depth security</CardTitle>
-              <CardDescription>
-                Cost-12 bcrypt with timing equalization, HS256 HTTP-only cookies, CSRF checks, and
-                Zod sanitization.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
-                <Users className="h-4.5 w-4.5" />
-              </div>
-              <CardTitle>Role-aware workspaces</CardTitle>
-              <CardDescription>
-                Server-verified views for students, support staff, and university administrators with
-                extensible role enums.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-terracotta-50 text-terracotta-600">
-                <Compass className="h-4.5 w-4.5" />
-              </div>
-              <CardTitle>Track-neutral architecture</CardTitle>
-              <CardDescription>
-                Modular Express + React workspace prepared for Track 03 case workflows or Track 04
-                self-service portals.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+          {WELLBEING_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <Card key={pillar.title}>
+                <CardHeader>
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
+                    <Icon className="h-4.5 w-4.5" />
+                  </div>
+                  <CardTitle>{pillar.title}</CardTitle>
+                  <CardDescription className="leading-relaxed">
+                    {pillar.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="flex flex-wrap gap-1.5">
+                    {pillar.tags.map((tag) => (
+                      <Badge key={tag} variant="neutral">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
