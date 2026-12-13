@@ -1,10 +1,77 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, Lock, ShieldCheck, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  GraduationCap,
+  Lock,
+  ShieldCheck,
+  UserCog,
+  Users,
+} from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { getDashboardPathForRole, useAuth } from '@/hooks/useAuth';
+
+const PORTALS = [
+  {
+    id: 'student',
+    badge: 'Student Portal',
+    badgeVariant: 'olive' as const,
+    icon: GraduationCap,
+    title: 'One calm place to ask for help',
+    description:
+      'Students never have to repeat their story across departments. Raise concerns, book support sessions, and browse verified campus guidance.',
+    highlights: [
+      'Raise confidential or anonymous support requests',
+      'Book in-person, video, or phone check-ins',
+      '3×4 quick support guide & 6 practical wellbeing articles',
+      'Clear personal privacy & consent preferences',
+    ],
+    primaryLabel: 'Student sign-in',
+    primaryTo: '/login',
+    secondaryLabel: 'Register account',
+    secondaryTo: '/register',
+  },
+  {
+    id: 'staff',
+    badge: 'Support Staff',
+    badgeVariant: 'sand' as const,
+    icon: Users,
+    title: 'Shared triage & cross-team coordination',
+    description:
+      'Department leads, counsellors, and mentors work from one structured view with clear ownership, pre-session context, and capacity visibility.',
+    highlights: [
+      'Urgent referral triage & warm team handoffs',
+      'Active caseload overview by wellbeing domain',
+      'Pre-appointment readiness & timely follow-ups',
+      'Seamless collaboration across campus faculties',
+    ],
+    primaryLabel: 'Staff portal sign-in',
+    primaryTo: '/staff/login',
+    secondaryLabel: 'Portal switcher',
+    secondaryTo: '/login?mode=staff',
+  },
+  {
+    id: 'admin',
+    badge: 'University Admin',
+    badgeVariant: 'terracotta' as const,
+    icon: UserCog,
+    title: 'Real-time institutional oversight',
+    description:
+      'Service directors monitor referral demand, waiting times, department capacity, and staff coordination across the entire university.',
+    highlights: [
+      'Early visibility into overdue referrals & waiting lists',
+      'Capacity balancing across 5 faculties & 6 support desks',
+      'Campus-wide staff access & department governance',
+      'Wellbeing demand trends & printable outcome reports',
+    ],
+    primaryLabel: 'Admin console sign-in',
+    primaryTo: '/admin/login',
+  },
+];
 
 export function LandingPage() {
   const { user, isAuthenticated } = useAuth();
@@ -133,6 +200,73 @@ export function LandingPage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Role Portals Section */}
+      <section id="portals" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-olive-700 uppercase">
+              Dedicated Workspaces
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">
+              Tailored portals for students, staff, and coordinators
+            </h2>
+          </div>
+          <p className="max-w-md text-xs leading-relaxed text-ink-500">
+            Every role sees a clear, purpose-built view designed around timely student care and
+            respectful confidentiality.
+          </p>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-3">
+          {PORTALS.map((portal) => {
+            const Icon = portal.icon;
+            return (
+              <Card key={portal.id} className="flex flex-col justify-between">
+                <CardHeader>
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
+                      <Icon className="h-4.5 w-4.5" />
+                    </div>
+                    <Badge variant={portal.badgeVariant}>{portal.badge}</Badge>
+                  </div>
+                  <CardTitle className="text-base">{portal.title}</CardTitle>
+                  <CardDescription className="leading-relaxed">
+                    {portal.description}
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="flex flex-1 flex-col justify-between gap-5 pt-0">
+                  <ul className="space-y-2 border-t border-hairline pt-4">
+                    {portal.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-xs text-ink-700">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-olive-600" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Link to={portal.primaryTo} className="flex-1">
+                      <Button variant="primary" size="sm" className="w-full">
+                        {portal.primaryLabel}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                    {portal.secondaryTo && portal.secondaryLabel && (
+                      <Link to={portal.secondaryTo}>
+                        <Button variant="outline" size="sm">
+                          {portal.secondaryLabel}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
