@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +15,13 @@ export function StudentSupportChatbot() {
   const [showGrid, setShowGrid] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage(firstName)]);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
 
   const appendTopicReply = (userText: string, topic: ChatTopic) => {
     const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -212,6 +219,7 @@ export function StudentSupportChatbot() {
               )}
             </div>
           ))}
+          <div ref={endRef} />
         </div>
 
         {showGrid && (
