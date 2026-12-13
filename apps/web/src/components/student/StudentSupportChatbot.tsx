@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, LayoutGrid, MessageSquareHeart, RotateCcw, Send, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
-import { CHAT_TOPICS, createWelcomeMessage, type ChatMessage, type ChatTopic } from './chatbotTopics';
+import { CHAT_TOPICS, createWelcomeMessage, matchHardcodedTopic, type ChatMessage, type ChatTopic } from './chatbotTopics';
 
 export function StudentSupportChatbot() {
   const { user } = useAuth();
@@ -12,6 +13,7 @@ export function StudentSupportChatbot() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
+  const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage(firstName)]);
 
   const appendTopicReply = (userText: string, topic: ChatTopic) => {
@@ -27,6 +29,51 @@ export function StudentSupportChatbot() {
         actionLabel: topic.actionLabel,
         actionTo: topic.actionTo,
         urgent: topic.urgent,
+      },
+    ]);
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    setInput('');
+    setShowGrid(false);
+
+    const matched = matchHardcodedTopic(trimmed);
+    if (matched) {
+      appendTopicReply(trimmed, matched);
+      return;
+    }
+
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const isGreeting = /^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(trimmed);
+    const mentionsConcern = /\b(concern|issue|problem|help|worried|need|question)\b/i.test(trimmed);
+
+    let replyText =
+      'I can connect you straight to the right team or answer preset topics. Pick one of the 12 topics in the 3×4 menu, or submit a support request with your own details.';
+    let actionLabel: string | undefined = 'Submit a support request';
+    let actionTo: string | undefined = '/dashboard/student/requests';
+
+    if (mentionsConcern) {
+      replyText =
+        'I hear you—thank you for bringing this up. Could you tell me which area fits best (e.g. stress, deadlines, money, housing, or privacy), or pick from the quick topics below? You can also submit your concern directly to a university team.';
+    } else if (isGreeting) {
+      replyText = `Hi ${firstName}! What is on your mind today? Share your concern in a few words or pick one of the quick topics below.`;
+      actionLabel = undefined;
+      actionTo = undefined;
+    }
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${stamp}`, sender: 'user', text: trimmed },
+      {
+        id: `b-${stamp}`,
+        sender: 'bot',
+        text: replyText,
+        actionLabel,
+        actionTo,
+        showQuickTopics: true,
       },
     ]);
   };
@@ -208,6 +255,23 @@ export function StudentSupportChatbot() {
           </div>
         )}
       </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 border-t border-hairline bg-white px-3 py-2.5"
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="Hi, I have a concern about…"
+          aria-label="Ask the student assistant"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-olive-600 focus:outline-none focus:ring-2 focus:ring-olive-600/15"
+        />
+        <Button type="submit" size="sm" className="shrink-0" aria-label="Send message">
+          <Send className="h-3.5 w-3.5" />
+        </Button>
+      </form>
     </section>
   );
 }
