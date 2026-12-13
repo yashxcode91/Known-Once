@@ -335,11 +335,12 @@ describe('Google PKCE S256 OAuth 2.0', () => {
     expect(users.size).toBe(1);
     expect(accounts.size).toBe(1);
 
-    // Local password login still works after Google account linking
+    // Local password login still works after Google account linking and reflects verified email
     const localLogin = await agent
       .post('/api/auth/login')
       .set('X-CSRF-Token', csrfToken)
       .send({ email: 'local.student@university.edu', password: 'Password123!' });
     expect(localLogin.status).toBe(200);
+    expect(localLogin.body.user.emailVerified).toBe(true);
   });
 });
