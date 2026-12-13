@@ -147,4 +147,27 @@ export const CHAT_TOPICS: ChatTopic[] = [
     keywords: ['privacy', 'data', 'confidential', 'safe', 'security', 'profile', 'who sees', 'consent'],
     icon: ShieldCheck,
   },
+  {
+    id: 'urgent',
+    label: 'Urgent help',
+    question: 'I need urgent or crisis help right now.',
+    answer:
+      'This portal is not monitored for 24/7 emergencies. If you or anyone else is in immediate danger, please call campus security or local emergency services (999 / 112 / 911) right away.',
+    actionLabel: 'Read urgent guidance',
+    actionTo: '/dashboard/student/resources',
+    keywords: ['urgent', 'emergency', 'crisis', 'danger', 'suicide', 'harm', '999', '911', '112'],
+    icon: AlertCircle,
+    urgent: true,
+  },
+  {
+    id: 'directory',
+    label: 'All services',
+    question: 'What university support services are available?',
+    answer:
+      'You can browse all live support services in the directory, or submit a request with "No preference" and our team will route it to the right place.',
+    actionLabel: 'Explore directory',
+    actionTo: '/dashboard/student/directory',
+    keywords: ['all', 'service', 'directory', 'resource', 'guide', 'option'],
+    icon: Compass,
+  },
 ];
