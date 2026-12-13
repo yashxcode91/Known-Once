@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Pencil, Plus } from 'lucide-react';
+import { Building2, Pencil, Plus, RefreshCw } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   SUPPORT_REQUEST_CATEGORIES,
@@ -55,6 +55,8 @@ export function AdminDepartmentsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Create form state
   const [name, setName] = useState('');
@@ -131,6 +133,7 @@ export function AdminDepartmentsPage() {
       setLeadName('');
       setDescription('');
       setCapacityPercent('0');
+      setShowCreateForm(false);
       await invalidate();
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : 'Unable to create this department.');
@@ -140,6 +143,19 @@ export function AdminDepartmentsPage() {
   };
 
   const summary = departmentsQuery.data?.summary;
+  const allDepartments = departmentsQuery.data?.departments ?? [];
+  const filteredDepartments = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return allDepartments;
+    return allDepartments.filter(
+      (dept) =>
+        dept.name.toLowerCase().includes(term) ||
+        dept.code.toLowerCase().includes(term) ||
+        (dept.leadName ?? '').toLowerCase().includes(term) ||
+        (dept.location ?? '').toLowerCase().includes(term),
+    );
+  }, [allDepartments, search]);
+  const isCreateOpen = showCreateForm || (allDepartments.length === 0 && !departmentsQuery.isLoading);
 
   return (
     <DashboardLayout
@@ -186,14 +202,44 @@ export function AdminDepartmentsPage() {
           />
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Add a department</CardTitle>
-            <CardDescription>
-              Students link automatically when their profile department matches this name.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="w-full max-w-md flex-1">
+            <Input
+              type="search"
+              placeholder="Search departments by name, code, lead, or location…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search departments"
+            />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void departmentsQuery.refetch()}
+              disabled={departmentsQuery.isFetching}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${departmentsQuery.isFetching ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            {allDepartments.length > 0 && (
+              <Button size="sm" onClick={() => setShowCreateForm((prev) => !prev)}>
+                <Plus className="h-3.5 w-3.5" />
+                {showCreateForm ? 'Hide form' : 'Add department'}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {isCreateOpen && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Add a department</CardTitle>
+              <CardDescription>
+                Students link automatically when their profile department matches this name.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-1">
             <form onSubmit={onCreate} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -284,6 +330,7 @@ export function AdminDepartmentsPage() {
             </form>
           </CardContent>
         </Card>
+        )}
 
         {departmentsQuery.isLoading ? (
           <LoadingState label="Loading departments…" />
@@ -294,20 +341,30 @@ export function AdminDepartmentsPage() {
               Retry
             </Button>
           </div>
-        ) : (departmentsQuery.data?.departments.length ?? 0) === 0 ? (
+        ) : filteredDepartments.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center">
               <Building2 className="mx-auto h-5 w-5 text-ink-400" />
-              <p className="mt-3 text-sm font-medium text-ink-900">No departments yet</p>
+              <p className="mt-3 text-sm font-medium text-ink-900">
+                {allDepartments.length === 0 ? 'No departments yet' : 'No departments match your search'}
+              </p>
               <p className="mt-1 text-xs text-ink-500">
-                Create your first department above — students will link automatically by name.
+                {allDepartments.length === 0
+                  ? 'Create your first department above — students will link automatically by name.'
+                  : 'Try a different keyword or clear the search filter.'}
               </p>
             </CardContent>
           </Card>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">
-            {departmentsQuery.data!.departments.map((department) => (
-              <Card key={department.id} className={cn(!department.isActive && 'opacity-70')}>
+            {filteredDepartments.map((department) => (
+              <Card
+                key={department.id}
+                className={cn(
+                  editingId === department.id && 'lg:col-span-2',
+                  !department.isActive && 'opacity-70',
+                )}
+              >
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -355,12 +412,16 @@ export function AdminDepartmentsPage() {
                     <DepartmentEditForm
                       department={department}
                       onCancel={() => setEditingId(null)}
-                      onSaved={async () => {
+                      onSaved={async (updatedName) => {
                         setEditingId(null);
-                        setSuccessMessage(`${department.name} updated.`);
+                        setErrorMessage(null);
+                        setSuccessMessage(`${updatedName} updated.`);
                         await invalidate();
                       }}
-                      onError={(message) => setErrorMessage(message)}
+                      onError={(message) => {
+                        setSuccessMessage(null);
+                        setErrorMessage(message);
+                      }}
                     />
                   ) : (
                     <div className="flex flex-wrap gap-2">
@@ -400,7 +461,7 @@ function DepartmentEditForm({
 }: {
   department: AdminDepartment;
   onCancel: () => void;
-  onSaved: () => Promise<void>;
+  onSaved: (updatedName: string) => Promise<void>;
   onError: (message: string) => void;
 }) {
   const [name, setName] = useState(department.name);
@@ -419,11 +480,11 @@ function DepartmentEditForm({
         name: name.trim(),
         code: code.trim().toUpperCase(),
         category: category ? (category as SupportRequestCategory) : null,
-        location: location.trim() || undefined,
-        leadName: leadName.trim() || undefined,
+        location: location.trim() || null,
+        leadName: leadName.trim() || null,
         capacityPercent: Number(capacityPercent) || 0,
       });
-      await onSaved();
+      await onSaved(name.trim() || department.name);
     } catch (err) {
       onError(err instanceof ApiError ? err.message : 'Unable to save this department.');
     } finally {
