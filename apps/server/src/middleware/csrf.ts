@@ -42,10 +42,10 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
   }
 
   // 2. Double-submit CSRF token verification (cookie + X-CSRF-Token header)
-  const cookieToken = req.cookies?.[env.CSRF_COOKIE_NAME] as string | undefined;
-  const headerToken = req.headers['x-csrf-token'] as string | undefined;
+  const cookieToken = req.cookies?.[env.CSRF_COOKIE_NAME];
+  const headerToken = req.get('x-csrf-token');
 
-  if (!cookieToken || !headerToken) {
+  if (typeof cookieToken !== 'string' || !cookieToken || !headerToken) {
     next(new ForbiddenError('Missing CSRF token', 'CSRF_TOKEN_MISSING'));
     return;
   }
